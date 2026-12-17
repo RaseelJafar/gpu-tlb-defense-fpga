@@ -2,9 +2,9 @@
 
 All hardware in this repository runs on a **Terasic DE1-SoC** development board. This page explains what the board is, why we chose it for this work, and how to run the designs on it.
 
-![Simplified drawing of the DE1-SoC board](de1-soc.svg)
+![The Terasic DE1-SoC board](de1-soc-board.png)
 
-*Simplified drawing, not to scale. It shows only the parts this project uses.*
+*The Terasic DE1-SoC board. Image source: [ESDA Lab, University of the Peloponnese](https://esdalab.ece.uop.gr/index.php/en/profile-en/premises/21-premises/169-de1-soc-development-and-education-board).*
 
 ## 1. What the board is
 
