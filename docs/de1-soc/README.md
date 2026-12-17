@@ -2,11 +2,11 @@
 
 All hardware in this repository runs on a **Terasic DE1-SoC** development board. This page explains what the board is, why we chose it for this work, and how to run the designs on it.
 
-![The Terasic DE1-SoC board](https://www.terasic.com.tw/attachment/archive/836/image/DE1-SoC_revH_45.jpg)
+![The Terasic DE1-SoC board](de1-soc-board.jpg)
 
 *The Terasic DE1-SoC board. Image: [Terasic, DE1-SoC product page](https://www.terasic.com.tw/cgi-bin/page/archive.pl?Language=English&CategoryNo=167&No=836).*
 
-![Block diagram of the DE1-SoC board](https://www.terasic.com.tw/attachment/archive/836/image/BlockDiagram_verH.jpg)
+![Block diagram of the DE1-SoC board](de1-soc-block-diagram.jpg)
 
 *Block diagram of the DE1-SoC. Image: [Terasic, DE1-SoC specifications](https://www.terasic.com.tw/cgi-bin/page/archive.pl?Language=English&CategoryNo=167&No=836&PartNo=2).*
 
