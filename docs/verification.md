@@ -28,7 +28,7 @@ sequenceDiagram
     P->>I: .hex ROM images
     I->>I: replay, count mismatches (must be 0)
     I->>Q: same RTL, same .hex
-    Q->>Q: compile; check every pin against the .pin report; check timing
+    Q->>Q: compile, check every pin against the .pin report, check timing
     Q->>B: .sof upload
     B->>B: replay on chip, count mismatches
     B-->>G: counters and signature equal the golden totals
