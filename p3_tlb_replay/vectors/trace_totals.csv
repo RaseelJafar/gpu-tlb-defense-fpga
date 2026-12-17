@@ -1,0 +1,3 @@
+mode,accesses,hits,misses,subfills,evict_valid,evict_cross_pid
+published,32768,19583,13185,9489,1651,108
+keyed,32768,19590,13178,9495,1637,84

@@ -1,0 +1,21 @@
+WARNING: tb/tb_keyed_index.v:23: $readmemh(vectors/index_vectors.hex): Not enough words in the file for the requested range [0:16383].
+per-key errors:
+  key 0: 0
+  key 1: 0
+  key 2: 0
+  key 3: 0
+  key 4: 0
+  key 5: 0
+  key 6: 0
+  key 7: 0
+  key 8: 0
+  key 9: 0
+  key 10: 0
+  key 11: 0
+  key 12: 0
+  key 13: 0
+  key 14: 0
+  key 15: 0
+T1: 9496 vectors, 16 keys, 0 errors -> PASS
+simulated time:  189.91 us at 50 MHz (one vector per clock)
+tb/tb_keyed_index.v:45: $finish called at 189911000 (1ps)

@@ -1,0 +1,28 @@
+T6-sim: TLB + re-key + flush + page walks on SDRAM, 32768 accesses
+    [500 k cycles] state=5 addr=0 walks=0 walkErr=0 ptInit=499098 sdram writes=49253 reads=0 viol=0
+    [1000 k cycles] state=5 addr=0 walks=0 walkErr=0 ptInit=999098 sdram writes=98595 reads=0 viol=0
+    [1500 k cycles] state=15 addr=1816 walks=1482 walkErr=0 ptInit=1411393 sdram writes=139282 reads=5932 viol=0
+    [2000 k cycles] state=15 addr=17936 walks=9140 walkErr=0 ptInit=1411393 sdram writes=139282 reads=36562 viol=0
+  k= 0                  : mism=0 hits=19583 misses=13185 walks=13185 walkErr=0 walk avg/min/max=50/50/56 cyc  run=895908 cyc  walkTotal=666532  flush=0  rekeys=0 flushed=0 cross=108  ptInit=1411393
+    [2500 k cycles] state=6 addr=4074 walks=3220 walkErr=0 ptInit=0 sdram writes=139282 reads=65620 viol=0
+    [3000 k cycles] state=15 addr=19938 walks=10900 walkErr=0 ptInit=0 sdram writes=139282 reads=96342 viol=0
+  k=16                  : mism=0 hits=17674 misses=15094 walks=15094 walkErr=0 walk avg/min/max=50/50/56 cyc  run=993141 cyc  walkTotal=763251  flush=514  rekeys=1 flushed=150 cross=125  ptInit=0
+    [3500 k cycles] state=15 addr=4206 walks=3319 walkErr=0 ptInit=0 sdram writes=139282 reads=126393 viol=0
+    [4000 k cycles] state=15 addr=16409 walks=11486 walkErr=0 ptInit=0 sdram writes=139282 reads=159064 viol=0
+    [4500 k cycles] state=15 addr=30467 walks=19394 walkErr=0 ptInit=0 sdram writes=139282 reads=190695 viol=0
+  k= 4                  : mism=0 hits=12215 misses=20553 walks=20553 walkErr=0 walk avg/min/max=50/50/56 cyc  run=1272510 cyc  walkTotal=1039536  flush=3598  rekeys=7 flushed=974 cross=322  ptInit=0
+    [5000 k cycles] state=8 addr=9216 walks=7043 walkErr=0 ptInit=0 sdram writes=139282 reads=223500 viol=0
+    [5500 k cycles] state=10 addr=21643 walks=15080 walkErr=0 ptInit=0 sdram writes=139282 reads=255648 viol=0
+  k= 1                  : mism=0 hits=11573 misses=21195 walks=21195 walkErr=0 walk avg/min/max=50/50/56 cyc  run=1317204 cyc  walkTotal=1071894  flush=15934  rekeys=31 flushed=2133 cross=807  ptInit=0
+    [6000 k cycles] state=15 addr=2219 walks=1812 walkErr=0 ptInit=0 sdram writes=139282 reads=287358 viol=0
+    [6500 k cycles] state=15 addr=17620 walks=9568 walkErr=0 ptInit=0 sdram writes=139282 reads=318381 viol=0
+  k=16 NO-FLUSH         : mism=289 hits=17673 misses=15095 walks=15095 walkErr=0 walk avg/min/max=50/50/56 cyc  run=992720 cyc  walkTotal=763344  flush=0  rekeys=1 flushed=0 cross=291  ptInit=0
+    [7000 k cycles] state=5 addr=0 walks=0 walkErr=0 ptInit=114077 sdram writes=150540 reads=340488 viol=0
+    [7500 k cycles] state=5 addr=0 walks=0 walkErr=0 ptInit=614077 sdram writes=199882 reads=340488 viol=0
+    [8000 k cycles] state=5 addr=0 walks=0 walkErr=0 ptInit=1114077 sdram writes=249224 reads=340488 viol=0
+    [8500 k cycles] state=15 addr=4383 walks=3400 walkErr=1894 ptInit=1411386 sdram writes=278564 reads=354090 viol=0
+    [9000 k cycles] state=10 addr=23176 walks=10689 walkErr=7668 ptInit=1411386 sdram writes=278564 reads=383244 viol=0
+  k= 0          BAD-LEAF: mism=0 hits=19583 misses=13185 walks=13185 walkErr=9776 walk avg/min/max=50/50/56 cyc  run=896108 cyc  walkTotal=666732  flush=0  rekeys=0 flushed=0 cross=108  ptInit=1411386
+  SDRAM model: 671792 ACT, 393228 reads, 278564 writes, 24200 refreshes, 0 timing violations
+T6-sim: PASS
+tb/tb_p4b.v:107: $finish called at 183868886000 (1ps)

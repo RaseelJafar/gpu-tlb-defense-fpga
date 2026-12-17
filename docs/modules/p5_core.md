@@ -1,0 +1,71 @@
+# `p5_core`: the fused detector on chip
+
+**File:** `p5_detector/rtl/p5_core.v`
+**Mirrors:** the PoC's `detect/` layers and `detect/fusion.py`, as used in the Phase Two detector evaluation (Board 3a).
+
+## What it does
+
+For each of 42 traces × 2 views (raw, steered) × 2 Layer-A values = **168 runs**, and for each round prefix N = 1 … rounds (**10,276 prefixes** in all), the core computes:
+
+```
+fuse = 0.15·A + 0.20·B + 0.35·C + 0.30·H      alarm if fuse ≥ 0.3906
+```
+
+| Step | Hardware |
+|---|---|
+| 1. Row reduction | Read the 256-set fill row of round N (64 words × 4 cells of 4 bits, capped at 8): S = Σ fills, D = Σ fills of the 8 dark sets {26, 43, 66, 95, 234, 243, 244, 247}. Steered benign view: dark sets zeroed |
+| 2. Running sums | Σ S, Σ S², Σ(−1)ⁿS, Σ D |
+| 3. Total energy (Parseval, integers) | `2·total·N² = N·ΣS² − (ΣS)² (+ alternating² if N even)` |
+| 4. Layer C rhythm | Up to 9 DFT bins (slice frequency N/20 and 2 harmonics, ±1 bin) over x = N·S[n] − ΣS, with an exact twiddle table for N = 8 … 128 (8,228 entries, 2¹⁷ amplitude). Bin centre = round(N·h/20), ties to even like Python |
+| 5. Divide | C = min(1, energy/total) in Q24 (24-step divider); H = ΣD / (64·N) in Q24 (32-step divider) |
+| 6. Fuse | 15·A + 20·B + 35·C + 30·H in units of 2⁻²⁴, compared with `THR` |
+| 7. Check | Score vs golden score, alarm vs the PoC's own alarm bit; mismatches counted |
+
+A comes from the run parameter, B from a host ROM entry per prefix (`rom/bq.hex`). Attack traces (T = 8 in every set) are generated on chip, not stored.
+
+## Parameters
+
+| Name | Default | Meaning |
+|---|---|---|
+| `NTR` | 42 | Traces |
+| `NRUN` | 168 | Runs (traces × 2 views × 2 A values) |
+| `THR` | 655317811 | ⌈0.3905998530036334 · 100 · 2²⁴⌉, from `golden/golden_meta.json` |
+| `W60` | 60 | Rhythm warm-up length for the "first alarm with warm-up" counter |
+
+## Ports
+
+| Port | Dir | Width | Meaning |
+|---|---|---|---|
+| `clk`, `rst` | in | 1 | Clock, reset |
+| `start` | in | 1 | Pulse: run all 168 runs |
+| `f_period19`, `f_hpoff`, `f_nomean` | in | 1 each | Fault switches: slice period 19, honeypot forced to 0, no mean removal |
+| `rsel` | in | 8 | Which per-run record to read |
+| `rrec` | out | 53 | `{rounds 7, final_score 31, final_alarm 1, first60 7, first 7}` |
+| `busy`, `done`, `last_alarm` | out | 1 | Status |
+| `in_dft`, `in_div`, `atk_run` | out | 1 | Activity flags for LEDs |
+| `c_pref` … `c_sig` | out | 32 each | 16 counters, see below |
+
+| Counter | Meaning | Normal value |
+|---|---|---|
+| `c_pref` | prefixes scored | 10,276 |
+| `c_smis` | score ≠ golden | 0 |
+| `c_amis` | alarm ≠ PoC | 0 |
+| `c_runs` | runs | 168 |
+| `c_benf` | benign runs alarming at the end | 50 |
+| `c_atkf` | attack runs alarming at the end | 32 / 32 |
+| `c_afif` | attack-fill runs alarming at the end | 20 / 32 |
+| `c_benany` | benign runs alarming at any prefix | 92 |
+| `c_ben60` | same, with 60-round rhythm warm-up | 32 |
+| `c_atklat` / `c_afilat` | sum of first-alarm rounds | 32 / 256 |
+| `c_bins` | DFT bins computed | 58,780 |
+| `c_cyc` | total cycles | 4,452,888 (89 ms) |
+| `c_dmax` / `c_davg` | slowest / average decision, cycles | 894 / 367 |
+| `c_sig` | signature of all scores | `947396F4` |
+
+## Precision
+
+The integer score never differs from the PoC's floating-point score by more than 1.9 × 10⁻⁶. The closest benign prefix is 2.0 × 10⁻⁵ from the threshold, a 10× margin.
+
+## Resources
+
+1,924 ALMs, 364 M10K (92 %, mostly the 1,954 recorded fill rows), 23 DSP blocks.

@@ -1,0 +1,95 @@
+# The DE1-SoC board
+
+All hardware in this repository runs on a **Terasic DE1-SoC** development board. This page explains what the board is, why we chose it for this work, and how to run the designs on it.
+
+![Simplified drawing of the DE1-SoC board](de1-soc.svg)
+
+*Simplified drawing, not to scale. It shows only the parts this project uses.*
+
+## 1. What the board is
+
+The DE1-SoC is built around an **Intel Cyclone V SoC** chip, which combines an FPGA (reconfigurable digital logic) with a dual-core ARM processor (the HPS, hard processor system) on one die.
+
+| Part | What it is | How this project uses it |
+|---|---|---|
+| FPGA, 5CSEMA5F31C6 | 32,070 ALMs (logic cells), 397 M10K memory blocks (about 4 Mbit of on-chip RAM), 87 DSP blocks | Holds every design: the keyed index, the TLB, the page walker, the detector, and the test data in ROM |
+| 50 MHz clock | On-board oscillator | Clocks all designs (1 cycle = 20 ns); a PLL derives the SDRAM clock in Phase 4b |
+| 64 MB SDRAM (FPGA side) | ISSI IS42S16320F, 16-bit | Holds the page tables; Phase 4b times real page walks in it |
+| USB-Blaster II | JTAG programmer built into the board | Uploads designs, and lets a host PC run tests and read every counter (Phases 4b and 5) |
+| 10 slide switches, 4 push buttons | SW0 to SW9, KEY0 to KEY3 | Start a run, choose a mode, switch fault tests on and off, choose which counter to show |
+| 10 red LEDs, six 7-segment displays | LEDR0 to LEDR9, HEX0 to HEX5 | PASS / FAIL and status; counters shown as 6 hex digits |
+| ARM HPS | Dual-core Cortex-A9 that can run Linux | Not used yet; a possible place to run the detector in software (future work) |
+
+## 2. Why we chose it
+
+- **Enough on-chip memory for exact checking.** Each design stores its full golden test set next to the hardware under test: up to 32,768 trace accesses with the simulator's expected outcome for every one, plus the 256 × 8 TLB itself (one 392-bit word per set). Phase 5 fills 92 % of the 397 M10K blocks. A board with less on-chip memory would force the tests to be split up or moved off chip.
+- **Real DRAM next to the FPGA.** The 64 MB SDRAM lets us do real 4-level page walks and measure their time on the chip, instead of assuming a fixed walk latency as the simulator does.
+- **A processor on the same chip.** The ARM cores sit next to the FPGA logic, the way a hypervisor or driver would sit next to a GPU's TLB. This leaves a path to a software-controlled defence (detector and key generation in software) without changing boards.
+- **Simple, visible testing.** Switches, buttons, LEDs and six hex displays are enough to run every test and read every counter by hand, and fault switches can be flipped live as negative controls.
+- **Scripted readout over one USB cable.** The built-in USB-Blaster II supports Intel's In-System Sources & Probes, so a script can run all tests and read all counters with no typing errors.
+- **Free tools and a widely used board.** The Cyclone V is supported by the free Quartus Prime Lite edition, and the DE1-SoC is a common board in teaching and research labs, so others can repeat the experiments.
+
+## 3. What you need to run the designs
+
+| Item | Value used in this project |
+|---|---|
+| Board | Terasic DE1-SoC (Cyclone V SE **5CSEMA5F31C6**) with its 12 V supply |
+| Cable | USB cable to the board's USB-Blaster II port. Quartus names it `DE-SoC [USB-1]` |
+| Software | Quartus Prime **Lite 25.1std** with Cyclone V device support, on Windows |
+| Optional | Icarus Verilog and Python 3 for simulation (Linux, macOS or WSL) |
+
+The full switch-by-switch guide for the Phase 4b design is [`p4b_walk_timing/BOARD_GUIDE.md`](../../p4b_walk_timing/BOARD_GUIDE.md).
+
+> The JTAG chain has two devices: the ARM HPS is device 1 and the FPGA is **device 2**. That is why the scripts program `...sof@2`.
+
+## 4. Compile
+
+1. Open the phase's `.qpf` in Quartus and run *Processing → Start Compilation*, **or** double-click the phase's `compile_*.bat` (`compile_all.bat` in Phase 2 builds the board test and the three cost variants).
+2. The scripts assume `C:\altera_lite\25.1std\quartus\bin64`. Edit the first lines if Quartus is installed elsewhere.
+3. Compile times: about 1 to 12 minutes depending on the phase.
+4. After compiling, check in the reports: 0 errors, timing met at all corners (setup slack > 0), and every pin in `output_files/<project>.pin` matches the `.qsf` assignments.
+
+Build output (`db/`, `output_files/`, reports) is not kept in git; see `.gitignore`.
+
+> **Never program the Phase 2 cost projects** (`p2_board_test/cost/*`). They use virtual pins and exist only for their compile reports.
+
+## 5. Upload (Quartus Programmer)
+
+1. Connect the USB-Blaster II and power, switch the board on.
+2. *Tools → Programmer → Hardware Setup* → choose `DE-SoC [USB-1]`.
+3. *Auto Detect* → choose **5CSEMA5** when asked.
+4. Select the FPGA row → *Change File* → `output_files/<project>.sof` → tick *Program/Configure* → *Start*.
+
+A `.sof` is lost when the board is switched off. Booting from flash (`.jic`) is future work (Phase 6).
+
+**"No Hardware"** in the Programmer usually means the board is off or the cable is not selected in Hardware Setup.
+
+## 6. Run and read
+
+| Phase | Start | Choose counter | Expected normal result |
+|---|---|---|---|
+| 0 | — | SW3:0 shown on HEX0 | LEDR9 blinks, LEDR8:0 follow the switches, HEX1 counts |
+| 2 | KEY0 | SW1:0 → HEX3..0 | `0000` errors, LEDR0 on; `2518` vectors, `251D` cycles, `4F6B` signature |
+| 3 | KEY0 (SW8 = map) | SW2:0 → HEX5..0 | `000000` mismatches; hits `004C7F` published, `004C86` keyed |
+| 4 | KEY0 (SW6:4 = k) | SW3:0 → HEX5..0 | `000000` mismatches for every k |
+| 4b | KEY0 (SW6:4 = k) | SW3:0 → HEX5..0 | mismatches `000000`, walk errors `000000`, avg walk `000032` (50) |
+| 5 | KEY0 | SW3:0 → HEX5..0 | `002824` (10,276 decisions), LEDR0 on |
+
+Each phase's README and summary has the full table of counter codes and expected values, including the fault switches.
+
+## 7. Scripted runs over JTAG (Phases 4b and 5)
+
+`board_run.bat` does everything without touching the board:
+
+1. `quartus_pgm -l` lists the cables (saved to `logs/cables.txt`).
+2. `quartus_pgm` uploads `output_files/<project>.sof` to device 2 (`logs/program.log`).
+3. `quartus_stp -t board_tests.tcl` sets the In-System Sources (like switches), starts each test, waits for "done" and saves every probe value to `logs/board_results.txt`.
+
+For Phase 5, `python3 tools/parse_board.py logs/board_results.txt` decodes the readout and compares it with `rom/expected.json` and `rom/expected_runs.csv`.
+
+Phase 4b also has `tests_all.bat` / `board_tests_all.tcl`, which runs every fault combination for every k (48 cases). It was written but **not run** on the board.
+
+## 8. Safety notes
+
+- Do not upload a design whose pins have not been checked against the `.pin` report.
+- Keep the board's MSEL switches as they are for JTAG configuration. Changing them is only needed for booting from flash.

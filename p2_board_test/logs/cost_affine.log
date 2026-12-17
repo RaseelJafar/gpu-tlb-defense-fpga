@@ -1,0 +1,477 @@
+TBBmalloc: skip allocation functions replacement in ucrtbase.dll: unknown prologue for function _msize
+Info: *******************************************************************
+Info: Running Quartus Prime Shell
+    Info: Version 25.1std.0 Build 1129 10/21/2025 SC Lite Edition
+    Info: Copyright (C) 2025  Altera Corporation. All rights reserved.
+    Info: Your use of Altera Corporation's design tools, logic functions 
+    Info: and other software and tools, and any partner logic 
+    Info: functions, and any output files from any of the foregoing 
+    Info: (including device programming or simulation files), and any 
+    Info: associated documentation or information are expressly subject 
+    Info: to the terms and conditions of the Altera Program License 
+    Info: Subscription Agreement, the Altera Quartus Prime License Agreement,
+    Info: the Altera IP License Agreement, or other applicable license
+    Info: agreement, including, without limitation, that your use is for
+    Info: the sole purpose of programming logic devices manufactured by
+    Info: Altera and sold by Altera or its authorized distributors.  Please
+    Info: refer to the Altera Software License Subscription Agreements 
+    Info: on the Quartus Prime software download page.
+    Info: Processing started: Wed Nov 18 12:19:58 2026
+Info: Command: quartus_sh --flow compile cost_affine
+Info: Quartus(args): compile cost_affine
+Info: Project Name = C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/affine/cost_affine
+Info: Revision Name = cost_affine
+Info: *******************************************************************
+Info: Running Quartus Prime Analysis & Synthesis
+    Info: Version 25.1std.0 Build 1129 10/21/2025 SC Lite Edition
+    Info: Processing started: Wed Nov 18 12:19:59 2026
+Info: Command: quartus_map --read_settings_files=on --write_settings_files=off cost_affine -c cost_affine
+Warning (18236): Number of processors has not been specified which may cause overloading on shared machines.  Set the global assignment NUM_PARALLEL_PROCESSORS in your QSF to an appropriate value for best performance.
+Info (20030): Parallel compilation is enabled and will use 4 of the 4 processors detected
+Info (12021): Found 1 design units, including 1 entities, in source file /users/hp/documents/encs5300_fpga/p2_board_test/cost/cost_top.v
+    Info (12023): Found entity 1: cost_top File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 12
+Info (12021): Found 1 design units, including 1 entities, in source file /users/hp/documents/encs5300_fpga/p2_board_test/rtl/keyed_index.v
+    Info (12023): Found entity 1: keyed_index File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/rtl/keyed_index.v Line: 12
+Info (12127): Elaborating entity "cost_top" for the top level hierarchy
+Info (12128): Elaborating entity "keyed_index" for hierarchy "keyed_index:u_idx" File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 56
+Info (286030): Timing-Driven Synthesis is running
+Info (16010): Generating hard_block partition "hard_block:auto_generated_inst"
+    Info (16011): Adding 0 node(s), including 0 DDIO, 0 PLL, 0 transceiver and 0 LCELL
+Info (15717): Design contains 260 virtual pins; timing numbers associated with paths containing virtual pins are estimates
+    Info (15719): Pin "set_out[0]" is virtual output pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 18
+    Info (15719): Pin "set_out[1]" is virtual output pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 18
+    Info (15719): Pin "set_out[2]" is virtual output pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 18
+    Info (15719): Pin "set_out[3]" is virtual output pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 18
+    Info (15719): Pin "set_out[4]" is virtual output pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 18
+    Info (15719): Pin "set_out[5]" is virtual output pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 18
+    Info (15719): Pin "set_out[6]" is virtual output pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 18
+    Info (15719): Pin "set_out[7]" is virtual output pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 18
+    Info (15718): Pin "key_in[8]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_we" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 16
+    Info (15718): Pin "va_in[8]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 14
+    Info (15718): Pin "key_in[9]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "va_in[9]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 14
+    Info (15718): Pin "key_in[10]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "va_in[10]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 14
+    Info (15718): Pin "key_in[11]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "va_in[11]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 14
+    Info (15718): Pin "key_in[12]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "va_in[12]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 14
+    Info (15718): Pin "key_in[13]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "va_in[13]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 14
+    Info (15718): Pin "key_in[14]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "va_in[14]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 14
+    Info (15718): Pin "key_in[15]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "va_in[15]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 14
+    Info (15718): Pin "key_in[16]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "va_in[16]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 14
+    Info (15718): Pin "key_in[4]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "va_in[4]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 14
+    Info (15718): Pin "key_in[216]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "va_in[0]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 14
+    Info (15718): Pin "key_in[0]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[1]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "va_in[1]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 14
+    Info (15718): Pin "key_in[2]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "va_in[2]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 14
+    Info (15718): Pin "key_in[3]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "va_in[3]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 14
+    Info (15718): Pin "key_in[5]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "va_in[5]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 14
+    Info (15718): Pin "key_in[6]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "va_in[6]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 14
+    Info (15718): Pin "key_in[7]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "va_in[7]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 14
+    Info (15718): Pin "key_in[26]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "va_in[26]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 14
+    Info (15718): Pin "key_in[17]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "va_in[17]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 14
+    Info (15718): Pin "key_in[18]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "va_in[18]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 14
+    Info (15718): Pin "key_in[19]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "va_in[19]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 14
+    Info (15718): Pin "key_in[20]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "va_in[20]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 14
+    Info (15718): Pin "key_in[21]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "va_in[21]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 14
+    Info (15718): Pin "key_in[22]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "va_in[22]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 14
+    Info (15718): Pin "key_in[23]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "va_in[23]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 14
+    Info (15718): Pin "key_in[24]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "va_in[24]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 14
+    Info (15718): Pin "key_in[25]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "va_in[25]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 14
+    Info (15718): Pin "key_in[35]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[36]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[37]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[38]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[39]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[40]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[41]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[42]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[43]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[31]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[217]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[27]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[28]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[29]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[30]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[32]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[33]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[34]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[53]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[44]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[45]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[46]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[47]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[48]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[49]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[50]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[51]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[52]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[62]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[63]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[64]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[65]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[66]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[67]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[68]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[69]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[70]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[58]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[218]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[54]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[55]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[56]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[57]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[59]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[60]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[61]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[80]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[71]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[72]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[73]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[74]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[75]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[76]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[77]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[78]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[79]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[89]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[90]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[91]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[92]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[93]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[94]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[95]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[96]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[97]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[85]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[219]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[81]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[82]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[83]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[84]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[86]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[87]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[88]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[107]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[98]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[99]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[100]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[101]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[102]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[103]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[104]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[105]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[106]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[116]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[117]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[118]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[119]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[120]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[121]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[122]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[123]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[124]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[112]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[220]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[108]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[109]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[110]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[111]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[113]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[114]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[115]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[134]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[125]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[126]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[127]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[128]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[129]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[130]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[131]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[132]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[133]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[143]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[144]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[145]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[146]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[147]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[148]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[149]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[150]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[151]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[139]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[221]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[135]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[136]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[137]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[138]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[140]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[141]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[142]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[161]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[152]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[153]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[154]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[155]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[156]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[157]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[158]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[159]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[160]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[170]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[171]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[172]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[173]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[174]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[175]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[176]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[177]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[178]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[166]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[222]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[162]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[163]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[164]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[165]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[167]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[168]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[169]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[188]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[179]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[180]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[181]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[182]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[183]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[184]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[185]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[186]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[187]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[197]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[198]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[199]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[200]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[201]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[202]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[203]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[204]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[205]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[193]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[223]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[189]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[190]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[191]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[192]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[194]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[195]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[196]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[215]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[206]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[207]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[208]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[209]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[210]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[211]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[212]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[213]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+    Info (15718): Pin "key_in[214]" is virtual input pin File: C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/cost_top.v Line: 15
+Info (21057): Implemented 357 device resources after synthesis - the final resource count might be different
+    Info (21058): Implemented 1 input pins
+    Info (21059): Implemented 0 output pins
+    Info (21061): Implemented 356 logic cells
+Info: Quartus Prime Analysis & Synthesis was successful. 0 errors, 1 warning
+    Info: Peak virtual memory: 4856 megabytes
+    Info: Processing ended: Wed Nov 18 12:20:07 2026
+    Info: Elapsed time: 00:00:08
+    Info: Total CPU time (on all processors): 00:00:16
+Info: *******************************************************************
+Info: Running Quartus Prime Fitter
+    Info: Version 25.1std.0 Build 1129 10/21/2025 SC Lite Edition
+    Info: Processing started: Wed Nov 18 12:20:08 2026
+Info: Command: quartus_fit --read_settings_files=off --write_settings_files=off cost_affine -c cost_affine
+Info: qfit2_default_script.tcl version: #1
+Info: Project  = cost_affine
+Info: Revision = cost_affine
+Warning (18236): Number of processors has not been specified which may cause overloading on shared machines.  Set the global assignment NUM_PARALLEL_PROCESSORS in your QSF to an appropriate value for best performance.
+Info (20030): Parallel compilation is enabled and will use 4 of the 4 processors detected
+Info (119006): Selected device 5CSEMA5F31C6 for design "cost_affine"
+Info (21076): High junction temperature operating condition is not set. Assuming a default value of '85'.
+Info (21076): Low junction temperature operating condition is not set. Assuming a default value of '0'.
+Info (171003): Fitter is performing an Auto Fit compilation, which may decrease Fitter effort to reduce compilation time
+Warning (292013): Feature LogicLock is only available with a valid subscription license. You can purchase a software subscription to gain full access to this feature.
+Info (184020): Starting Fitter periphery placement operations
+Info (11191): Automatically promoted 1 clock (1 global)
+    Info (11162): clk~inputCLKENA0 with 259 fanout uses global clock CLKCTRL_G4
+Info (184021): Fitter periphery placement operations ending: elapsed time is 00:00:00
+Info (176233): Starting register packing
+Info (176235): Finished register packing
+    Extra Info (176219): No registers were packed into other blocks
+Info (11798): Fitter preparation operations ending: elapsed time is 00:00:11
+Info (332104): Reading SDC File: 'cost_affine.sdc'
+Info (332151): Clock uncertainty is not calculated until you update the timing netlist.
+Info (332123): Deriving Clock Uncertainty. Please refer to report_sdc in the Timing Analyzer to see clock uncertainties.
+Info (332129): Detected timing requirements -- optimizing circuit to achieve only the specified requirements
+Info (332111): Found 1 clocks
+    Info (332111):   Period   Clock Name
+    Info (332111): ======== ============
+    Info (332111):    2.500          clk
+Info (170189): Fitter placement preparation operations beginning
+Info (14951): The Fitter is using Advanced Physical Optimization.
+Info (170190): Fitter placement preparation operations ending: elapsed time is 00:00:07
+Info (170191): Fitter placement operations beginning
+Info (170137): Fitter placement was successful
+Info (170192): Fitter placement operations ending: elapsed time is 00:00:02
+Info (170193): Fitter routing operations beginning
+Info (170195): Router estimated average interconnect usage is 0% of the available device resources
+    Info (170196): Router estimated peak interconnect usage is 2% of the available device resources in the region that extends from location X33_Y35 to location X44_Y45
+Info (170199): The Fitter performed an Auto Fit compilation.  Optimizations were skipped to reduce compilation time.
+    Info (170201): Optimizations that may affect the design's routability were skipped
+    Info (170200): Optimizations that may affect the design's timing were skipped
+Info (170194): Fitter routing operations ending: elapsed time is 00:00:03
+Info (11888): Total time spent on timing analysis during the Fitter is 0.70 seconds.
+Info (334003): Started post-fitting delay annotation
+Info (334004): Delay annotation completed successfully
+Info (334003): Started post-fitting delay annotation
+Info (334004): Delay annotation completed successfully
+Info (11801): Fitter post-fit operations ending: elapsed time is 00:00:03
+Info (144001): Generated suppressed messages file C:/Users/hp/Documents/ENCS5300_FPGA/p2_board_test/cost/affine/output_files/cost_affine.fit.smsg
+Info: Quartus Prime Fitter was successful. 0 errors, 2 warnings
+    Info: Peak virtual memory: 6686 megabytes
+    Info: Processing ended: Wed Nov 18 12:20:52 2026
+    Info: Elapsed time: 00:00:44
+    Info: Total CPU time (on all processors): 00:01:36
+Info: *******************************************************************
+Info: Running Quartus Prime Assembler
+    Info: Version 25.1std.0 Build 1129 10/21/2025 SC Lite Edition
+    Info: Processing started: Wed Nov 18 12:20:53 2026
+Info: Command: quartus_asm --read_settings_files=off --write_settings_files=off cost_affine -c cost_affine
+Warning (18236): Number of processors has not been specified which may cause overloading on shared machines.  Set the global assignment NUM_PARALLEL_PROCESSORS in your QSF to an appropriate value for best performance.
+Info (115030): Assembler is generating device programming files
+Info: Quartus Prime Assembler was successful. 0 errors, 1 warning
+    Info: Peak virtual memory: 5242 megabytes
+    Info: Processing ended: Wed Nov 18 12:20:58 2026
+    Info: Elapsed time: 00:00:05
+    Info: Total CPU time (on all processors): 00:00:04
+Info (293026): Skipped module Power Analyzer due to the assignment FLOW_ENABLE_POWER_ANALYZER
+Info: *******************************************************************
+Info: Running Quartus Prime Timing Analyzer
+    Info: Version 25.1std.0 Build 1129 10/21/2025 SC Lite Edition
+    Info: Processing started: Wed Nov 18 12:20:59 2026
+Info: Command: quartus_sta cost_affine -c cost_affine
+Info: qsta_default_script.tcl version: #1
+Warning (18236): Number of processors has not been specified which may cause overloading on shared machines.  Set the global assignment NUM_PARALLEL_PROCESSORS in your QSF to an appropriate value for best performance.
+Info (20030): Parallel compilation is enabled and will use 4 of the 4 processors detected
+Info (21076): High junction temperature operating condition is not set. Assuming a default value of '85'.
+Info (21076): Low junction temperature operating condition is not set. Assuming a default value of '0'.
+Info (332104): Reading SDC File: 'cost_affine.sdc'
+Info (332151): Clock uncertainty is not calculated until you update the timing netlist.
+Info (332123): Deriving Clock Uncertainty. Please refer to report_sdc in the Timing Analyzer to see clock uncertainties.
+Info: Found TIMING_ANALYZER_REPORT_SCRIPT_INCLUDE_DEFAULT_ANALYSIS = ON
+Info: Analyzing Slow 1100mV 85C Model
+Critical Warning (332148): Timing requirements not met
+    Info (11105): For recommendations on closing timing, run Report Timing Closure Recommendations in the Timing Analyzer.
+Info (332146): Worst-case setup slack is -0.636
+    Info (332119):     Slack       End Point TNS Clock 
+    Info (332119): ========= =================== =====================
+    Info (332119):    -0.636              -3.921 clk 
+Info (332146): Worst-case hold slack is 0.514
+    Info (332119):     Slack       End Point TNS Clock 
+    Info (332119): ========= =================== =====================
+    Info (332119):     0.514               0.000 clk 
+Info (332140): No Recovery paths to report
+Info (332140): No Removal paths to report
+Info (332146): Worst-case minimum pulse width slack is 0.467
+    Info (332119):     Slack       End Point TNS Clock 
+    Info (332119): ========= =================== =====================
+    Info (332119):     0.467               0.000 clk 
+Info: Analyzing Slow 1100mV 0C Model
+Info (334003): Started post-fitting delay annotation
+Info (334004): Delay annotation completed successfully
+Info (332123): Deriving Clock Uncertainty. Please refer to report_sdc in the Timing Analyzer to see clock uncertainties.
+Critical Warning (332148): Timing requirements not met
+    Info (11105): For recommendations on closing timing, run Report Timing Closure Recommendations in the Timing Analyzer.
+Info (332146): Worst-case setup slack is -0.688
+    Info (332119):     Slack       End Point TNS Clock 
+    Info (332119): ========= =================== =====================
+    Info (332119):    -0.688              -4.141 clk 
+Info (332146): Worst-case hold slack is 0.456
+    Info (332119):     Slack       End Point TNS Clock 
+    Info (332119): ========= =================== =====================
+    Info (332119):     0.456               0.000 clk 
+Info (332140): No Recovery paths to report
+Info (332140): No Removal paths to report
+Info (332146): Worst-case minimum pulse width slack is 0.530
+    Info (332119):     Slack       End Point TNS Clock 
+    Info (332119): ========= =================== =====================
+    Info (332119):     0.530               0.000 clk 
+Info: Analyzing Fast 1100mV 85C Model
+Info (334003): Started post-fitting delay annotation
+Info (334004): Delay annotation completed successfully
+Info (332123): Deriving Clock Uncertainty. Please refer to report_sdc in the Timing Analyzer to see clock uncertainties.
+Info (332146): Worst-case setup slack is 0.590
+    Info (332119):     Slack       End Point TNS Clock 
+    Info (332119): ========= =================== =====================
+    Info (332119):     0.590               0.000 clk 
+Info (332146): Worst-case hold slack is 0.299
+    Info (332119):     Slack       End Point TNS Clock 
+    Info (332119): ========= =================== =====================
+    Info (332119):     0.299               0.000 clk 
+Info (332140): No Recovery paths to report
+Info (332140): No Removal paths to report
+Info (332146): Worst-case minimum pulse width slack is 0.348
+    Info (332119):     Slack       End Point TNS Clock 
+    Info (332119): ========= =================== =====================
+    Info (332119):     0.348               0.000 clk 
+Info: Analyzing Fast 1100mV 0C Model
+Info (332123): Deriving Clock Uncertainty. Please refer to report_sdc in the Timing Analyzer to see clock uncertainties.
+Info (332146): Worst-case setup slack is 0.779
+    Info (332119):     Slack       End Point TNS Clock 
+    Info (332119): ========= =================== =====================
+    Info (332119):     0.779               0.000 clk 
+Info (332146): Worst-case hold slack is 0.275
+    Info (332119):     Slack       End Point TNS Clock 
+    Info (332119): ========= =================== =====================
+    Info (332119):     0.275               0.000 clk 
+Info (332140): No Recovery paths to report
+Info (332140): No Removal paths to report
+Info (332146): Worst-case minimum pulse width slack is 0.312
+    Info (332119):     Slack       End Point TNS Clock 
+    Info (332119): ========= =================== =====================
+    Info (332119):     0.312               0.000 clk 
+Info (332102): Design is not fully constrained for setup requirements
+Info (332102): Design is not fully constrained for hold requirements
+Info: Quartus Prime Timing Analyzer was successful. 0 errors, 3 warnings
+    Info: Peak virtual memory: 5198 megabytes
+    Info: Processing ended: Wed Nov 18 12:21:02 2026
+    Info: Elapsed time: 00:00:03
+    Info: Total CPU time (on all processors): 00:00:04
+Info (293000): Quartus Prime Full Compilation was successful. 0 errors, 7 warnings
+Info (23030): Evaluation of Tcl script c:/altera_lite/25.1std/quartus/common/tcl/internal/qsh_flow.tcl was successful
+Info: Quartus Prime Shell was successful. 0 errors, 7 warnings
+    Info: Peak virtual memory: 4703 megabytes
+    Info: Processing ended: Wed Nov 18 12:21:02 2026
+    Info: Elapsed time: 00:01:04
+    Info: Total CPU time (on all processors): 00:02:08

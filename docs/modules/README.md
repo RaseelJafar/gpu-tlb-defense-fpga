@@ -1,0 +1,19 @@
+# Module reference
+
+One page per Verilog module: what it does, its ports and parameters, its timing, and how it is checked. The pages follow the source comments in each `.v` file; if they ever disagree, the code wins.
+
+| Module | One line | Page |
+|---|---|---|
+| `keyed_index` | Keyed GF(2) set index: VA[46:20] + 8 key rows + offset → 8-bit set, 1 cycle | [keyed_index.md](keyed_index.md) |
+| `tlb_region` | 256 × 8 region TLB with true LRU, hit / sub-fill / replace, and FlushPID | [tlb_region.md](tlb_region.md) |
+| `sdram_ctrl` | Closed-page controller for the board's 64 MB SDRAM | [sdram_ctrl.md](sdram_ctrl.md) |
+| `pt_walker` | Writes 4-level page tables into SDRAM and walks them on a TLB miss | [pt_walker.md](pt_walker.md) |
+| `p5_core` | The fused detector: row reduction, rhythm DFT, honeypot, fusion, golden check | [p5_core.md](p5_core.md) |
+| Board tops | `t0_smoke`, `top_de1soc`, `top_p3`, `top_p4`, `top_p4b`, `top_p5`: the test harness of each phase | [board-tops.md](board-tops.md) |
+
+**Conventions used in all modules**
+
+- One clock domain, `clk` = 50 MHz, except the SDRAM clock in Phase 4b and the JTAG clock of the Sources & Probes blocks.
+- A "pulse" input or output is high for exactly one clock cycle.
+- `$readmemh` paths (`vectors/...`, `rom/...`) are relative to the phase folder. Run simulations and compiles from inside the phase folder, and do not rename those folders.
+- Bit ranges such as VA[46:20] refer to the 47-bit GPU virtual address.

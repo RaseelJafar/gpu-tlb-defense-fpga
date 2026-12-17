@@ -1,0 +1,5 @@
+T3-func: fixed  606 key-0 vectors, 0 errors
+T3-func: linear 9496 vectors,  0 errors
+T3-func: affine 9496 vectors,  0 errors
+T3-func: PASS
+tb/tb_cost.v:33: $finish called at 569751000 (1ps)

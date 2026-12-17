@@ -1,0 +1,12 @@
+T5-sim: live re-key + FlushPID, 32768 accesses
+  k= 0         : mism=0 hits=19583 misses=13185 victimMiss=3409 otherMiss=9776 evict=1651 cross=108 flushed=0 rekeys=0 cycles=229634 flushCyc=0 checked=32768
+  k= 1         : mism=0 hits=11573 misses=21195 victimMiss=11435 otherMiss=9760 evict=1563 cross=807 flushed=2133 rekeys=31 cycles=245568 flushCyc=15934 checked=32768
+  k= 2         : mism=0 hits=11543 misses=21225 victimMiss=11435 otherMiss=9790 evict=1705 cross=565 flushed=1998 rekeys=15 cycles=237344 flushCyc=7710 checked=32768
+  k= 4         : mism=0 hits=12215 misses=20553 victimMiss=10784 otherMiss=9769 evict=1636 cross=322 flushed=974 rekeys=7 cycles=233232 flushCyc=3598 checked=32768
+  k= 8         : mism=0 hits=14554 misses=18214 victimMiss=8446 otherMiss=9768 evict=1602 cross=151 flushed=446 rekeys=3 cycles=231176 flushCyc=1542 checked=32768
+  k=16         : mism=0 hits=17674 misses=15094 victimMiss=5305 otherMiss=9789 evict=1638 cross=125 flushed=150 rekeys=1 cycles=230148 flushCyc=514 checked=32768
+  k=16 NO-FLUSH: mism=289 hits=17673 misses=15095 victimMiss=5305 otherMiss=9790 evict=1824 cross=291 flushed=0 rekeys=1 cycles=229634 flushCyc=0 checked=32768
+  k= 1 NO-FLUSH: mism=2954 hits=11509 misses=21259 victimMiss=11403 otherMiss=9856 evict=3834 cross=1848 flushed=0 rekeys=31 cycles=229634 flushCyc=0 checked=32768
+  k=16         : mism=0 hits=17674 misses=15094 victimMiss=5305 otherMiss=9789 evict=1638 cross=125 flushed=150 rekeys=1 cycles=230148 flushCyc=514 checked=32768
+T5-sim: PASS
+tb/tb_p4.v:74: $finish called at 41964643000 (1ps)

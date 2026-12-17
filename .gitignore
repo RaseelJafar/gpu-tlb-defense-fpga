@@ -1,0 +1,30 @@
+# Quartus build output
+db/
+incremental_db/
+output_files/
+simulation/
+greybox_tmp/
+*.qws
+*.rpt
+*.summary
+*.smsg
+*.done
+*.jdi
+*.sld
+*.pin
+*.flock
+*.qarlog
+c5_pin_model_dump.txt
+
+# ModelSim / Questa
+work/
+transcript
+*.wlf
+vsim.wlf
+modelsim.ini
+
+# Icarus / misc
+*.vcd
+*.vvp
+a.out
+__pycache__/

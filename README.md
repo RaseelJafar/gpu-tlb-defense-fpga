@@ -1,0 +1,200 @@
+# GPU TLB side-channel defence on an FPGA (DE1-SoC)
+
+**Level 3 of the project "GPU Malware Detection and Prevention for AI Systems".**
+This repository takes the defence that the project first built in Python and then in a GPU simulator, and builds it as real hardware on a Terasic DE1-SoC board (Intel Cyclone V FPGA). Every result on the board is checked, item by item, against the simulator's own code.
+
+> **In one sentence:** we put a copy of a GPU's shared TLB on an FPGA, added our keyed set index, live re-keying with a flush, real page walks in DRAM and the fused attack detector, and showed that the hardware gives exactly the same answers as the simulator in **488,020 checks with 0 mismatches**.
+
+---
+
+## Contents
+
+- [Where this fits in the project](#where-this-fits-in-the-project)
+- [What the FPGA work shows](#what-the-fpga-work-shows)
+- [How every phase is verified](#how-every-phase-is-verified)
+- [The phases at a glance](#the-phases-at-a-glance)
+- [Try it](#try-it)
+- [Repository map](#repository-map)
+- [Documentation by reader](#documentation-by-reader)
+- [Status and what comes next](#status-and-what-comes-next)
+- [Related repositories and reference](#related-repositories-and-reference)
+
+---
+
+## Where this fits in the project
+
+The project studies a **cross-VM Prime+Probe attack on the shared last-level TLB** of a time-sliced virtual GPU (after Jin, Guo and Zhang, NDSS 2026) and proposes a three-part defence: **Detect → Deceive → Prevent**. It is evaluated at three levels, each one closer to real hardware:
+
+```mermaid
+flowchart LR
+    L1["Level 1: Proof of concept<br/>Python model of the TLB<br/>(PoC-Graduation-Project)"]
+    L2["Level 2: Architectural simulator<br/>MGPUSim + Akita, Go<br/>(mgpusim, akita)"]
+    L3["Level 3: FPGA<br/>Verilog on the DE1-SoC<br/>(this repository)"]
+    L1 -- "detector, threshold 0.3906" --> L2
+    L2 -- "golden data: keys, traces,<br/>TLB outcomes, detector inputs" --> L3
+    L1 -- "detector code gives<br/>golden scores" --> L3
+```
+
+| Level | Repository | What it gives this repository |
+|---|---|---|
+| 1. Proof of concept (Python) | [sarimurad/PoC-Graduation-Project](https://github.com/sarimurad/PoC-Graduation-Project) | The fused detector (`detect/`) and its threshold 0.3906; Phase 5 uses its code to make the golden scores |
+| 2. Architectural simulator (Go) | [sarimurad/akita](https://github.com/sarimurad/akita), [sarimurad/mgpusim](https://github.com/sarimurad/mgpusim) | The keyed set index, the region TLB, re-key and flush. Go tests inside akita export the golden data for Phases 1 to 4b |
+| 3. FPGA (Verilog) | this repository | The same mechanisms as real hardware, with measured timing and cost |
+
+New to the topic? Read [docs/background.md](docs/background.md) first. It explains TLBs, Prime+Probe and our defence in plain words.
+
+## What the FPGA work shows
+
+| Question | Answer measured on the board |
+|---|---|
+| Does the keyed set index give the right answer on real silicon? | Yes. 9,496 vectors, 0 errors, same signature as simulation (`4F6B`) |
+| What does the keyed index cost in hardware? | +88 LUTs and a 216-bit key register: under 1 % of the FPGA, still 6.4× faster than the 50 MHz clock needs |
+| Does our hardware TLB behave exactly like the simulator's TLB? | Yes. 256 sets × 8 ways, true LRU, 32,768 accesses, 0 mismatches with the published map and with the keyed map |
+| Does the secret key slow down normal programs? | No. 19,590 hits keyed vs 19,583 published (+0.04 %) |
+| Do re-keying and flushing behave like the simulator? | Yes, for k = off, 1, 2, 4, 8 and 16 rounds. One flush takes 514 cycles (10.3 µs) |
+| How long is a real page walk? | **50 cycles = 1.0 µs** at 50 MHz on the board's SDRAM (max 56 with a refresh). MGPUSim assumes a fixed 100 cycles |
+| What does re-keying cost when walks are timed? | +10.85 % run time at k = 16, up to +47.0 % at k = 1 (upper bound: no compute between accesses) |
+| Can the fused detector run in hardware, exactly? | Yes. 10,276 decisions, 0 score and 0 alarm differences from the Python PoC. Attack flagged at round 1, 7.3 µs per decision on average |
+| Is each checker honest? | Yes. Every phase has fault switches (negative controls) that must, and do, produce mismatches |
+
+## How every phase is verified
+
+The board never checks itself against numbers we typed. Each phase follows the same chain, so the hardware is compared with code it did not come from:
+
+```mermaid
+flowchart LR
+    A["Simulator or PoC code<br/>(akita Go tests,<br/>PoC detect/)"] --> B["Golden data<br/>CSV"]
+    B --> C["Pack to .hex<br/>(tools/*.py)"]
+    C --> D["Icarus Verilog<br/>simulation<br/>(run_t*.sh)"]
+    D --> E["Quartus compile<br/>pins checked against<br/>the .pin report"]
+    E --> F["DE1-SoC board run<br/>(KEY0 or JTAG script)"]
+    F --> G["Board counters<br/>vs golden totals"]
+    G -. "fault switches<br/>must give mismatches" .-> F
+```
+
+More in [docs/verification.md](docs/verification.md).
+
+## The phases at a glance
+
+Each phase builds on the one before. Every folder is a self-contained Quartus project with its RTL, testbench, golden data, scripts, logs and a detailed summary.
+
+| Phase | Folder | What it adds | Result (board unless noted) | FPGA use @ 50 MHz |
+|---|---|---|---|---|
+| 0 | [`t0_smoke/`](t0_smoke/) | Board bring-up: clock, keys, switches, LEDs, HEX | Works | 24 ALMs |
+| 1 | [`p1_keyed_index/`](p1_keyed_index/) | Keyed GF(2) set index in Verilog | 9,496 vectors, 0 errors (simulation only) | — |
+| 2 | [`p2_board_test/`](p2_board_test/) | Keyed index on silicon + cost of fixed / linear / affine index | 0 errors, signature `4F6B`; fault: 2,450 errors | 352 ALMs, 52 M10K |
+| 3 | [`p3_tlb_replay/`](p3_tlb_replay/) | Full 256 × 8 region TLB with true LRU, replaying a two-tenant trace | 32,768 accesses, 0 mismatches (published and keyed) | 850 ALMs, 174 M10K |
+| 4 | [`p4_rekey_flush/`](p4_rekey_flush/) | Re-key every k rounds + FlushPID of the victim | 0 mismatches for every k; no-flush fault caught | 1,581 ALMs, 266 M10K |
+| 4b | [`p4b_walk_timing/`](p4b_walk_timing/) | Real 4-level page walks in SDRAM; TLB stalls on a miss; JTAG readout | Walk = 50 cycles; +10.85 % at k = 16 | 2,202 ALMs, 266 M10K |
+| 5 | [`p5_detector/`](p5_detector/) | The fused detector (rhythm DFT + honeypot + fusion) on chip | 10,276 decisions, 0 differences | 1,924 ALMs, 364 M10K, 23 DSP |
+
+All numbers with their sources: [docs/results.md](docs/results.md).
+
+```mermaid
+flowchart TB
+    P0["Phase 0<br/>smoke test"] --> P1["Phase 1<br/>keyed_index.v<br/>(simulation)"]
+    P1 --> P2["Phase 2<br/>keyed index on the board<br/>+ cost table"]
+    P2 --> P3["Phase 3<br/>+ tlb_region.v<br/>(full TLB, true LRU)"]
+    P3 --> P4["Phase 4<br/>+ re-key every k rounds<br/>+ FlushPID"]
+    P4 --> P4b["Phase 4b<br/>+ sdram_ctrl.v, pt_walker.v<br/>(timed page walks)"]
+    P2 -.-> P5["Phase 5<br/>p5_core.v<br/>(fused detector)"]
+    P4b -.-> P6["Phase 6 (future)<br/>one standalone design in flash"]
+    P5 -.-> P6
+```
+
+## Try it
+
+You can check the hardware three ways. The first needs no board.
+
+### 1. Simulate (any Linux, macOS or WSL; no board)
+
+Needs [Icarus Verilog](https://steveicarus.github.io/iverilog/) (checked with version 12, `sudo apt install iverilog`) and Python 3.
+
+```sh
+cd p1_keyed_index  && bash run_t1.sh   # < 1 s    -> "T1: 9496 vectors, 16 keys, 0 errors -> PASS"
+cd ../p2_board_test && sh run_t2.sh    # < 1 s    -> "T2-sim: PASS ... sig=4f6b"
+cd ../p3_tlb_replay && sh run_t4.sh    # ~25 s    -> "T4-sim: PASS"
+cd ../p4_rekey_flush && sh run_t5.sh   # ~1 min   -> "T5-sim: PASS" (6 values of k, 0 mismatches each)
+cd ../p4b_walk_timing && sh run_t6.sh  # ~2.5 min -> "T6-sim: PASS" (with an SDRAM chip model)
+cd ../p5_detector && sh run_p5.sh      # ~20 s    -> "RESULT mode=0 10276 0 0 168 ..."
+```
+
+All six reproduce the saved logs byte for byte with Icarus Verilog 12. Times are from a 4-core Linux machine.
+
+Each phase README says what the output should be.
+
+### 2. Compile (Windows, Quartus Prime Lite)
+
+Install **Quartus Prime Lite 25.1std** with Cyclone V support. Open the phase's `.qpf` in Quartus and run *Compile Design*, or double-click its `compile_*.bat`.
+
+> The `.bat` scripts expect Quartus at `C:\altera_lite\25.1std\quartus\bin64`. Change the path at the top of the script if yours is elsewhere. The scripts only compile; they never program the board.
+
+### 3. Run on a DE1-SoC
+
+1. Connect the USB-Blaster II cable and the 12 V supply, and switch the board on.
+2. Quartus → *Tools → Programmer* → *Hardware Setup* = `DE-SoC [USB-1]` → *Auto Detect* → pick **5CSEMA5** → *Change File* → `output_files/<project>.sof` → tick *Program/Configure* → *Start*.
+3. Press **KEY0**. Read the counters on the HEX displays, choosing which one with the switches.
+
+Phases 4b and 5 can also run and read every counter over the USB cable with `board_run.bat`. See [docs/de1-soc/](docs/de1-soc/) for the board, why we chose it, and how to run each design.
+
+## Repository map
+
+```
+.
+├── README.md                 you are here
+├── docs/                     explanations, split by reader (start at docs/README.md)
+│   ├── de1-soc/              the board: what it is, why we chose it, how to run the designs
+│   └── modules/              one page per Verilog module: ports, parameters, behaviour
+├── t0_smoke/                 Phase 0: board bring-up
+├── p1_keyed_index/           Phase 1: keyed set index, simulation
+├── p2_board_test/            Phase 2: keyed index on the board + cost table (cost/)
+├── p3_tlb_replay/            Phase 3: full region TLB, trace replay
+├── p4_rekey_flush/           Phase 4: live re-key + FlushPID
+├── p4b_walk_timing/          Phase 4b: page walks timed on SDRAM, JTAG readout
+└── p5_detector/              Phase 5: fused detector on chip (golden/ = PoC-made inputs)
+```
+
+Inside every phase folder the layout is the same:
+
+| Item | What it holds |
+|---|---|
+| `README.md` | What the phase proves, how to run it, what to expect |
+| `PHASE*_SUMMARY.md` | The full write-up of the phase, with every result and a short Arabic summary |
+| `rtl/` | Synthesisable Verilog |
+| `tb/` | Icarus Verilog testbenches (and the SDRAM model in 4b) |
+| `vectors/` or `rom/` | Golden data packed as `.hex` for `$readmemh`, plus the source CSVs |
+| `tools/` | Go tests that export golden data from akita, and Python packers |
+| `*.qpf`, `*.qsf`, `*.sdc` | Quartus project, pin assignments, timing constraints |
+| `run_t*.sh` | Simulation script |
+| `compile_*.bat`, `board_run.bat`, `*.tcl` | Windows compile, upload and JTAG test scripts |
+| `logs/`, `t*_result.log` | Compile logs, simulation output and board readouts kept as evidence |
+
+## Documentation
+
+| If you want to… | Read |
+|---|---|
+| Understand the problem and the idea, with no background | [docs/background.md](docs/background.md), then [docs/glossary.md](docs/glossary.md) |
+| See the results | [docs/results.md](docs/results.md) |
+| Know why the results can be trusted | [docs/verification.md](docs/verification.md) |
+| Learn about the board, or run the designs on one | [docs/de1-soc/](docs/de1-soc/) |
+| Read or change the Verilog | [docs/architecture.md](docs/architecture.md) and [docs/modules/](docs/modules/) |
+| Regenerate the test data from the simulator | [docs/golden-data.md](docs/golden-data.md) |
+| Build on this work | [docs/future-work.md](docs/future-work.md) and [docs/bugs-and-lessons.md](docs/bugs-and-lessons.md) |
+
+## Status and future work
+
+Phases 0 to 5 are complete and confirmed on the board. Possible next steps:
+
+- **Phase 6:** merge Phases 2, 4b and 5 into one design that boots from the board's flash and runs without a host PC.
+- **Live loop:** feed per-round TLB fills straight into the detector and trigger re-key + flush on an alarm, closing Detect → Prevent on one chip.
+- **Phase 7:** run the detector on the board's ARM cores.
+
+Details: [docs/future-work.md](docs/future-work.md).
+
+**Main limitations** (each is explained in its phase summary): the TLB traces are synthetic two-tenant workloads replayed back to back with no compute between accesses, so the slowdown is an upper bound; the attacker is modelled at translation level, as in the simulator; Layers A and B of the detector come from host data in ROM; designs are loaded as volatile `.sof` files.
+
+## Related repositories and reference
+
+- Level 1, Python proof of concept: [PoC-Graduation-Project](https://github.com/sarimurad/PoC-Graduation-Project)
+- Level 2, architectural simulator: [akita](https://github.com/sarimurad/akita) and [mgpusim](https://github.com/sarimurad/mgpusim). The golden data for Phases 1 to 4b comes from akita branch `phaseTwo` (commit `7f882e0d`); see [docs/golden-data.md](docs/golden-data.md).
+- Reference attack: Jin, Guo and Zhang, *Exploiting TLBs in Virtualized GPUs for Cross-VM Side-Channel Attacks*, NDSS 2026.

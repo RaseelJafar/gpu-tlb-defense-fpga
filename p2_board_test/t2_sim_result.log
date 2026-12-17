@@ -1,0 +1,7 @@
+T2-sim: board top, 9496 vectors
+  SW9=0 : errors=0000 checked=2518 (9496) cycles=251d (9501) sig=4f6b first_bad_key=ff LEDR0(PASS)=1 LEDR9(FAIL)=0
+  SW9=1 : errors=0992 checked=2518 (9496) cycles=251d (9501) sig=f438 first_bad_key=00 LEDR0(PASS)=0 LEDR9(FAIL)=1
+  SW9=0 : errors=0000 checked=2518 (9496) cycles=251d (9501) sig=4f6b first_bad_key=ff LEDR0(PASS)=1 LEDR9(FAIL)=0
+T2-sim: PASS (normal 0 errors, fault caught with 2450 errors, repeat run identical, sig=4f6b)
+sim time  579.21 us
+tb/tb_top.v:67: $finish called at 579214000 (1ps)

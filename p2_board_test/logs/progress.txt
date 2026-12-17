@@ -1,0 +1,6 @@
+start Wed 11/18/2026 12:16:51.38 
+board  exit=0 12:17:57.52 
+fixed exit=done 12:17:57.52 
+linear exit=done 12:17:57.52 
+affine exit=done 12:17:57.52 
+end Wed 11/18/2026 12:21:02.95 

@@ -1,0 +1,9 @@
+T4-sim: TLB replay, 32768 accesses
+  published      : mismatches=0 hits=19583 misses=13185 subfills=9489 evict=1651 cross=108 cycles=196866 checked=32768 PASS=1 FAIL=0
+  keyed          : mismatches=0 hits=19590 misses=13178 subfills=9495 evict=1637 cross=84 cycles=196866 checked=32768 PASS=1 FAIL=0
+  published+fault: mismatches=21178 hits=5201 misses=27567 subfills=12363 evict=14948 cross=3423 cycles=196866 checked=32768 PASS=0 FAIL=1
+  keyed    +fault: mismatches=21507 hits=4853 misses=27915 subfills=12369 evict=15290 cross=2994 cycles=196866 checked=32768 PASS=0 FAIL=1
+  published      : mismatches=0 hits=19583 misses=13185 subfills=9489 evict=1651 cross=108 cycles=196866 checked=32768 PASS=1 FAIL=0
+T4-sim: PASS
+sim time  19.709 ms
+tb/tb_p3.v:76: $finish called at 19709198000 (1ps)

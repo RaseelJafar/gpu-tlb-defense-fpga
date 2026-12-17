@@ -1,0 +1,87 @@
+# Results
+
+Every number on this page was counted by the FPGA and read from the board (HEX displays or JTAG), unless marked *(simulation)*. Each table links to the phase summary that holds the raw values and the logs.
+
+## 1. Summary
+
+| Phase | Board result | Source |
+|---|---|---|
+| 0 | Clock, keys, switches, LEDs and HEX work | [t0_smoke](../t0_smoke/) |
+| 1 | 9,496 vectors × 16 keys, 0 errors *(simulation)* | [p1_keyed_index](../p1_keyed_index/) |
+| 2 | 9,496 vectors, 0 errors, signature `4F6B`; fault 2,450 errors | [PHASE2_SUMMARY.md](../p2_board_test/PHASE2_SUMMARY.md) |
+| 3 | 32,768 accesses, 0 mismatches, published and keyed | [PHASE3_SUMMARY.md](../p3_tlb_replay/PHASE3_SUMMARY.md) |
+| 4 | 0 mismatches for k = off, 1, 2, 4, 8, 16 | [PHASE4_SUMMARY.md](../p4_rekey_flush/PHASE4_SUMMARY.md) |
+| 4b | Walk 50 cycles (1.0 µs); +10.85 % run time at k = 16 | [PHASE4B_SUMMARY.md](../p4b_walk_timing/PHASE4B_SUMMARY.md) |
+| 5 | 10,276 decisions, 0 score and 0 alarm differences | [PHASE5_SUMMARY.md](../p5_detector/PHASE5_SUMMARY.md) |
+
+## 2. Cost of the keyed index (Phase 2)
+
+| Variant | LUTs | Registers | Fmax | Margin over 50 MHz |
+|---|---|---|---|---|
+| Fixed, published map (no defence) | 9 | 35 | 665 MHz* | 13× |
+| Keyed linear (secret matrix) | 97 | 251 | 322 MHz | 6.4× |
+| Keyed affine (matrix + offset, used) | 97 | 259 | 319 MHz | 6.4× |
+
+\* limited by the clock network's minimum pulse width, not by logic. The keyed index costs +88 LUTs and a 216-bit key register, under 1 % of the FPGA.
+
+## 3. TLB replay (Phase 3)
+
+| Map | Mismatches | Hits | Misses | Sub-fills | Valid evictions | Cross-tenant evictions |
+|---|---|---|---|---|---|---|
+| Published | **0** | 19,583 | 13,185 | 9,489 | 1,651 | 108 |
+| Keyed | **0** | 19,590 | 13,178 | 9,495 | 1,637 | 84 |
+| Published + LRU fault | 21,178 | 5,201 | 27,567 | 12,363 | 14,948 | 3,423 |
+
+Hit rate 59.76 % published vs 59.78 % keyed: the key alone does not slow down benign programs.
+
+## 4. Re-key and flush (Phases 4 and 4b)
+
+| k | Hits | Misses | Victim misses | Walks vs off | Re-keys | Flushed | Flush cycles | Cross-tenant | Run time (4b) | Slowdown (4b) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| off | 19,583 | 13,185 | 3,409 | — | 0 | 0 | 0 | 108 | 17.92 ms | — |
+| 16 | 17,674 | 15,094 | 5,305 | +14.5 % | 1 | 150 | 514 | 125 | 19.87 ms | **+10.85 %** |
+| 8 | 14,554 | 18,214 | 8,446 | +38.1 % | 3 | 446 | 1,542 | 151 | 23.04 ms | +28.5 % |
+| 4 | 12,215 | 20,553 | 10,784 | +55.9 % | 7 | 974 | 3,598 | 322 | 25.45 ms | +42.0 % |
+| 2 | 11,543 | 21,225 | 11,435 | +61.0 % | 15 | 1,998 | 7,710 | 565 | 26.21 ms | +46.3 % |
+| 1 | 11,573 | 21,195 | 11,435 | +60.8 % | 31 | 2,133 | 15,934 | 807 | 26.34 ms | +47.0 % |
+
+"Walks vs off" counts all misses (both tenants). Counted on the victim alone, misses rise by +56 % at k = 16 and +235 % at k ≤ 2; the other tenant's misses stay at about 9,770 in every mode.
+
+- **Page walk on real SDRAM:** 50 cycles = 1.0 µs on average and minimum, 56 cycles maximum (a refresh in the walk). Walks take 74 to 82 % of the run time on this trace.
+- **The flush itself is cheap:** 514 cycles (10.3 µs) per rotation. The slowdown comes from the extra walks after each flush.
+- **The flush is required:** re-key without flush gives 289 mismatches at k = 16 and more than doubles cross-tenant evictions (125 → 291).
+- **Board vs simulation:** all counts identical; run cycles differ by at most 0.02 % because the SDRAM refresh timer starts at power-up.
+
+## 5. Detector on chip (Phase 5)
+
+| Counter | Board |
+|---|---|
+| Decisions (round prefixes) | 10,276 |
+| Score ≠ golden / alarm ≠ PoC | **0 / 0** |
+| Runs | 168 |
+| Attack runs flagged | 32 / 32, at round 1 |
+| Attack-fill runs flagged (sensitivity) | 20 / 32, at round 8 |
+| Benign runs alarming at the end | 50 |
+| Benign runs alarming at any prefix / with 60-round warm-up | 92 / 32 (all 32 with A = 1) |
+| Decision time | 7.3 µs average, 17.9 µs max (a 4b round is ≈ 560 µs) |
+| Whole job | 89 ms, signature `947396F4` |
+
+All 7 fault combinations matched the model. With the honeypot off (SW8) no attack run alarms, which shows the honeypot is what catches this attack.
+
+**Finding:** evaluated after every round instead of on the full trace, Layer C (rhythm) makes every non-idle benign trace alarm at round 8, because with 8 to 20 samples the slice frequency falls in DFT bins 0 to 1. A 60-round warm-up for Layer C removes all benign alarms with A = 0 and keeps the attack latency at 1 round. Choosing a policy for per-round use is discussed in [future-work.md](future-work.md).
+
+## 6. Comparison across the three levels
+
+| | Level 1: PoC (Python) | Level 2: MGPUSim | Level 3: FPGA |
+|---|---|---|---|
+| Keyed index | modelled | in akita's TLB | 97 LUTs, 319 MHz; 0 errors vs akita |
+| TLB | 256 × 8, strict LRU | faithful region TLB | same, true LRU; 0 mismatches vs akita |
+| Page walk | — | fixed 100 cycles (assumed) | **50 cycles measured** on SDRAM |
+| Re-key cost at k = 16 | ≈ 6 % overhead (modelled, knee at R = 16) | +396 % walks, +1.07 % simulated time | +14.5 % walks, +10.85 % run time (back-to-back trace) |
+| Detector | AUC ≈ 0.93, TPR 0.85 at FPR 0.05 | AUC 1.000, alarm at round 1, 0/38 false alarms | 0 differences from the PoC on 10,276 decisions; 7.3 µs per decision |
+
+**Why the slowdowns differ:** the FPGA trace runs translations back to back. A real GPU computes between translations, so the same extra walks are a smaller share of total time. The FPGA number is an upper bound. Replaying a timed GEMM trace from MGPUSim on the board would make the two directly comparable; it is listed in [future-work.md](future-work.md).
+
+## 7. Resource use
+
+See [architecture.md § 5](architecture.md#5-resource-use).

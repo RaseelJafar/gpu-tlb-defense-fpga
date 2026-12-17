@@ -1,0 +1,49 @@
+# Regenerating the golden data
+
+The `.hex` files in each phase are committed, so you do **not** need this page to simulate or compile. Use it to rebuild the golden data from the simulator or the PoC, or to make new test sets.
+
+## Phases 1 to 4b: from akita (Go)
+
+The export tools are Go test files that run **inside akita's own `mem/vm/tlb` package**, so they use the real `keyedMap`, `RegionSet` and `Invalidate` code.
+
+**Needs:** Go 1.22 or newer, and akita branch **`phaseTwo`** (commit `7f882e0d`), which has the keyed index *with* the affine offset:
+
+```sh
+git clone -b phaseTwo https://github.com/sarimurad/akita
+```
+
+> **Checked:** on `phaseTwo` @ `7f882e0d`, all three export tests run and every exported CSV (Phases 1, 3 and 4), and every packed `.hex` and `.mif`, is **byte-identical** to the files committed here.
+> Other branches do not work: `gpu-tlb-sidechannel` and `main` have no `keyed.go`, and `live-rekey` @ `8d761936` has the key rows but no offset (the Phase 1 and 4 exports fail with `m.offset undefined`, and Phase 3's keyed columns come out different).
+
+| Phase | Copy this file into `akita/mem/vm/tlb/` | Run in akita | Then pack, in the phase folder |
+|---|---|---|---|
+| 1, 2 | `p1_keyed_index/tools/export_vectors_test.go` | `EXPORT_VECTORS=<phase>/vectors go test -count=1 -run TestExportVectors ./mem/vm/tlb/` | `python3 tools/to_hex.py vectors` |
+| 3 | `p3_tlb_replay/tools/export_trace_test.go` | `EXPORT_TRACE=<phase>/vectors go test -count=1 -run TestExportTrace ./mem/vm/tlb/` | `python3 tools/pack_trace.py vectors` |
+| 4, 4b | `p4_rekey_flush/tools/export_rekey_test.go` (it uses the trace generator from `export_trace_test.go`, so copy both) | `EXPORT_REKEY=<phase>/vectors go test -count=1 -run TestExportRekey ./mem/vm/tlb/` | `python3 tools/pack_rekey.py vectors` |
+
+Phase 2 uses the Phase 1 `keys.hex` and `index_vectors.hex`; Phase 4b uses the Phase 4 vectors. The copies are identical.
+
+The trace generators are seeded, so the output is the same on every run. The keys are `keyedMap(splitmix(1234, e))`.
+
+## Phase 5: from the PoC (Python)
+
+**Needs:** Python 3 with `numpy`, `pandas`, `scikit-learn`; a checkout of [PoC-Graduation-Project](https://github.com/sarimurad/PoC-Graduation-Project) (the calibrated version); and the Phase Two result folders (`live-rekey/v1-linear-repeat1`, `live-rekey/v2-affine-repeat8`, `live-rekey-probe`).
+
+```sh
+cd p5_detector
+python3 tools/make_golden.py <PoC folder> <Phase Two results folder> golden   # runs the PoC detect/ code on every prefix
+python3 tools/pack_p5.py golden rom                                          # writes rom/*.hex, expected.json, expected_runs.csv
+```
+
+The Phase Two result folders are not part of this repository. Without them you can still rebuild every ROM from `golden/`, which is included:
+
+```sh
+cd p5_detector
+python3 tools/pack_p5.py golden rom
+```
+
+`golden/` holds the outputs of `make_golden.py` that the committed ROMs were built from. Running `python3 tools/pack_p5.py golden rom` on it was checked: every file in `rom/` comes out byte-identical. See [`p5_detector/golden/README.md`](../p5_detector/golden/README.md).
+
+## File formats
+
+Each `vectors/` and `rom/` folder has a README with the bit layout of every `.hex` word.
