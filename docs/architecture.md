@@ -1,6 +1,6 @@
 # Architecture
 
-How the hardware is put together, from the smallest block to the full Phase 4b and Phase 5 designs. For each module's ports and parameters, see [modules/](modules/).
+How the hardware is put together, from the smallest block to the full Phase 4b, Phase 5 and Phase 6 designs. For each module's ports and parameters, see [modules/](modules/).
 
 ## 1. Target and clocking
 
@@ -11,9 +11,9 @@ How the hardware is put together, from the smallest block to the full Phase 4b a
 | Clock | `CLOCK_50`, 50 MHz (20 ns per cycle). Phase 4b adds a PLL for the SDRAM clock |
 | External memory | 64 MB SDRAM, ISSI IS42S16320F, 16-bit (used from Phase 4b) |
 | Tools | Quartus Prime Lite 25.1std (synthesis, fit, timing), Icarus Verilog (simulation) |
-| Inputs and outputs | KEY0 to KEY3, SW0 to SW9, LEDR0 to LEDR9, HEX0 to HEX5; JTAG In-System Sources & Probes in 4b and 5 |
+| Inputs and outputs | KEY0 to KEY3, SW0 to SW9, LEDR0 to LEDR9, HEX0 to HEX5; JTAG In-System Sources & Probes in 4b, 5 and 6 |
 
-All golden data and test traces are stored in **on-chip ROM** (M10K blocks) loaded with `$readmemh` when the FPGA is configured. That is why memory, not logic, is the limiting resource (Phase 5 uses 92 % of M10K).
+All golden data and test traces are stored in **on-chip ROM** (M10K blocks) loaded with `$readmemh` when the FPGA is configured. That is why memory, not logic, is the limiting resource (Phase 5 uses 92 % of M10K, Phase 6 94 %).
 
 ## 2. Building blocks
 
@@ -35,10 +35,11 @@ flowchart LR
 | `tlb_region` | `rtl/tlb_region.v` | 3 (no flush), 4 and 4b (with flush) | [modules/tlb_region.md](modules/tlb_region.md) |
 | `sdram_ctrl` | `p4b_walk_timing/rtl/sdram_ctrl.v` | 4b | [modules/sdram_ctrl.md](modules/sdram_ctrl.md) |
 | `pt_walker` | `p4b_walk_timing/rtl/pt_walker.v` | 4b | [modules/pt_walker.md](modules/pt_walker.md) |
-| `p5_core` | `p5_detector/rtl/p5_core.v` | 5 | [modules/p5_core.md](modules/p5_core.md) |
-| Board tops | `top_de1soc.v`, `top_p3.v`, `top_p4.v`, `top_p4b.v`, `top_p5.v` | one per phase | [modules/board-tops.md](modules/board-tops.md) |
+| `p5_core` | `p5_detector/rtl/p5_core.v` | 5, 6 | [modules/p5_core.md](modules/p5_core.md) |
+| Test units | `p6_demo/rtl/p2_unit.v`, `p4b_unit.v`, `p5_unit.v` | 6 | [modules/board-tops.md](modules/board-tops.md#phase-6-one-design-for-three-tests) |
+| Board tops | `top_de1soc.v`, `top_p3.v`, `top_p4.v`, `top_p4b.v`, `top_p5.v`, `top_p6.v` | one per phase | [modules/board-tops.md](modules/board-tops.md) |
 
-> Each phase folder holds its own copy of the shared modules so that it compiles on its own. The copies of `keyed_index.v` are byte-identical in Phases 1 to 4b; `tlb_region.v` is identical in 4 and 4b, and Phase 3 has the earlier version without FLUSH.
+> Each phase folder holds its own copy of the shared modules so that it compiles on its own. The copies of `keyed_index.v` are byte-identical in Phases 1 to 6, and `sdram_ctrl.v` and `pt_walker.v` in 4b and 6. `tlb_region.v` is identical in 4 and 4b; Phase 3 has the earlier version without FLUSH, and Phase 6 adds one line that keeps the TLB in M10K.
 
 ## 3. The common pattern: a checker around the block under test
 
@@ -60,7 +61,7 @@ flowchart LR
 - **Counters:** mismatches must be 0; other counters (hits, evictions, cycles) are compared with the golden totals.
 - **Signature:** a rotate-XOR of every output, a fingerprint of the whole run that must match simulation.
 - **Fault switches:** negative controls that must make the counters fail.
-- **Inputs from another clock** (buttons, switches, and JTAG sources in 4b and 5) pass through a 2-flop synchroniser. Buttons are also debounced (2¹⁹ cycles = 10.5 ms).
+- **Inputs from another clock** (buttons, switches, and JTAG sources in 4b, 5 and 6) pass through a 2-flop synchroniser. Buttons are also debounced (2¹⁹ cycles = 10.5 ms).
 
 ## 4. Phase by phase data paths
 
@@ -102,6 +103,25 @@ On every miss the TLB stops until the walker has read L0 → L1 → L2 → L3 fr
 
 `p5_core` replays 42 recorded traces in 168 runs. For each round prefix it reduces a 256-set fill row to a sum S and a dark-set sum D, updates running sums, computes up to 9 DFT bins with an exact twiddle table, divides to get C and H in Q24 fixed point, fuses them with A and B, and compares with the threshold and with the PoC's own alarm. See [modules/p5_core.md](modules/p5_core.md).
 
+### Phase 6: three tests in one design
+
+```mermaid
+flowchart LR
+    K["KEY0 to KEY3, SW0 to SW9<br/>(synchronised, debounced)"] --> SEL["top_p6<br/>test select (KEY1)"]
+    SEL --> U2["p2_unit<br/>Phase 2 datapath"]
+    SEL --> U4["p4b_unit<br/>Phase 4b datapath"]
+    SEL --> U5["p5_unit<br/>p5_core"]
+    U4 <--> SD[("SDRAM")]
+    U2 --> MUX["HEX / LED mux<br/>+ test name"]
+    U4 --> MUX
+    U5 --> MUX
+    U2 --> JT["JTAG 'P2', 'P4B', 'P5'"]
+    U4 --> JT
+    U5 --> JT
+```
+
+Each phase's datapath became a unit with the same counters and JTAG layout as before; the PLL, buttons, display and LEDs moved into `top_p6`. Only the selected unit receives KEY0, and the display shows that unit's value exactly as its own phase did. To fit the memory, the trace and vector ROM words are packed narrower (same data) and the detector runs 13 of the 42 traces.
+
 ## 5. Resource use
 
 | Phase | ALMs | Registers | M10K (of 397) | DSP | Pins | Setup slack @ 50 MHz |
@@ -112,5 +132,6 @@ On every miss the TLB stops until the walker has read L0 → L1 → L2 → L3 fr
 | 4 | 1,581 (5 %) | 818 | 266 | 0 | 67 | +0.81 ns |
 | 4b | 2,202 (7 %) | 1,976 | 266 | 0 | 106 | +1.20 ns |
 | 5 | 1,924 (6 %) | — | 364 (92 %) | 23 | 67 | +2.13 ns |
+| 6 | 4,448 (14 %) | 4,940 | 374 (94 %) | 23 | 106 | +0.20 ns |
 
-"—" means the value is not recorded in the phase logs we have. The critical path from Phase 3 on is the TLB update (RAM read → compare 8 ways → choose victim → update LRU → write). Adding FLUSH in Phase 4 lowered Fmax from 64.7 to 52.8 MHz; pipelining the 8-way compare is the planned fix if a merged design needs more margin.
+"—" means the value is not recorded in the phase logs we have. The critical path from Phase 3 on is the TLB update (RAM read → compare 8 ways → choose victim → update LRU → write). Adding FLUSH in Phase 4 lowered Fmax from 64.7 to 52.8 MHz; the merged Phase 6 design still meets timing, with +0.20 ns, and pipelining the 8-way compare is the planned fix if more margin is needed.

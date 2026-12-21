@@ -12,6 +12,7 @@ Expected values are never typed by hand. They come from running the **simulator'
 | 3 | akita `RegionSet` + `keyedMap` (`tools/export_trace_test.go`) | access → {hit, sub-fill, evict, cross} |
 | 4, 4b | akita `RegionSet`, `keyedMap`, `Invalidate`, the `liverekey` schedule (`tools/export_rekey_test.go`) | access, for each k |
 | 5 | PoC `detect/` layers and `detect/fusion.py` (`tools/make_golden.py`) | round prefix → score and alarm |
+| 6 | the same akita and PoC data as Phases 2, 4b and 5, repacked (`tools/pack_p6_4b.py` checks every word against the original; `tools/pack_p6_p5.py`) | as in those phases |
 
 How to regenerate each set: [golden-data.md](golden-data.md).
 
@@ -38,7 +39,7 @@ sequenceDiagram
 2. **Pack** to `.hex` with the phase's `tools/*.py`.
 3. **Simulate** with Icarus. The testbench presses the buttons like a person and reads the counters. Must give 0 mismatches before anything goes to the board.
 4. **Compile** with Quartus. Every pin location in the fitter's `.pin` report is checked against the DE1-SoC manual (0 differences in every phase). Timing must be met at all corners.
-5. **Run on the board** and read the counters (HEX displays, or JTAG in 4b and 5).
+5. **Run on the board** and read the counters (HEX displays, or JTAG in 4b, 5 and 6).
 6. **Compare** with the golden totals and the simulation; write the phase summary.
 
 ## 3. Negative controls (fault switches)
@@ -52,12 +53,13 @@ A checker that always says "0 errors" proves nothing. Every phase has a switch t
 | 4 | SW9: re-key without flush | 289 (k = 16), 2,954 (k = 1) |
 | 4b | SW9: no flush / SW7: bad leaves / SW8: late SDRAM capture | 289 / 9,776 walk errors / 13,185 walk errors |
 | 5 | SW7: no mean removal / SW8: honeypot off / SW9: period 19, and all 7 combinations | e.g. 2,326 / 5,642 / 2,746 score mismatches; all match the model |
+| 6 | The faults of tests 2, 4b and 5 in the merged design; test 5 with SW4 up and down (16 settings) | 2,450 errors (test 2); 289 mismatches, 9,776 walk errors (test 4b); e.g. 684 / 1,700 / 808 score mismatches (test 5); all match the model |
 
 After each fault run, a normal run must return to 0, showing nothing was left in a broken state.
 
 ## 4. Signatures
 
-Besides counting mismatches, each design keeps a running signature (rotate-XOR of every output). Equal signatures in simulation and on the board mean every single output matched, not only the totals. Examples: `4F6B` (Phase 2), `947396F4` (Phase 5).
+Besides counting mismatches, each design keeps a running signature (rotate-XOR of every output). Equal signatures in simulation and on the board mean every single output matched, not only the totals. Examples: `4F6B` (Phases 2 and 6), `947396F4` (Phase 5), `CAA98302` (Phase 6, trimmed detector set).
 
 ## 5. Count of checks
 
@@ -69,9 +71,10 @@ Besides counting mismatches, each design keeps a running signature (rotate-XOR o
 | Phase 4 (board) | 32,768 × 6 values of k = 196,608 |
 | Phase 4b (board) | 32,768 × 6 = 196,608 |
 | Phase 5 (board) | 10,276 decisions |
-| **Total** | **488,020, 0 mismatches** |
+| Phase 6 (board, one design) | 9,496 vectors + 196,608 accesses (6 values of k) + 3,164 decisions = 209,268 |
+| **Total** | **697,288, 0 mismatches** |
 
-Phase 1's 9,496 checks ran in simulation; all the others ran on the board.
+Phase 1's 9,496 checks ran in simulation; all the others ran on the board. Phase 6 repeats the checks of Phases 2, 4b and 5 in the merged design, so they are counted again: it is a different bitstream with packed ROMs. Fault runs and the second alarm rule of Phase 6 are not counted.
 
 ## 6. Lessons that became rules
 

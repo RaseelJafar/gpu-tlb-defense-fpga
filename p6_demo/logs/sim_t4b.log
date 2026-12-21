@@ -1,0 +1,13 @@
+TEST 4b (TLB + re-key + flush + page walks on SDRAM, 32,768 accesses)
+  KEY1 -> test 1, name shown on HEX
+  k=0         : mism=0 hits=19583 misses=13185 victimMiss=3409 walks=13185 walkErr=0 avg/min/max=50/50/56 run=896024 flushCyc=0 rekeys=0 flushed=0 cross=108 ptInit=1411387
+    = akita (hits, misses, victim misses, flushed, re-keys, cross-tenant), LEDR0 PASS
+  k=16         : mism=0 hits=17674 misses=15094 victimMiss=5305 walks=15094 walkErr=0 avg/min/max=50/50/56 run=993075 flushCyc=514 rekeys=1 flushed=150 cross=125 ptInit=0
+    = akita (hits, misses, victim misses, flushed, re-keys, cross-tenant), LEDR0 PASS
+  k=1         : mism=0 hits=11573 misses=21195 victimMiss=11435 walks=21195 walkErr=0 avg/min/max=50/50/56 run=1317246 flushCyc=15934 rekeys=31 flushed=2133 cross=807 ptInit=0
+    = akita (hits, misses, victim misses, flushed, re-keys, cross-tenant), LEDR0 PASS
+  k=16 NO-FLUSH: mism=289 hits=17673 misses=15095 victimMiss=5305 walks=15095 walkErr=0 avg/min/max=50/50/56 run=992607 flushCyc=0 rekeys=1 flushed=0 cross=291 ptInit=0
+    no-flush fault caught (289 mismatches), LEDR9 FAIL as expected
+  SDRAM model: 0 timing violations
+T-P6 sim: PASS (0 failures)
+tb/tb_p6.v:156: $finish called at 112276970000 (1ps)

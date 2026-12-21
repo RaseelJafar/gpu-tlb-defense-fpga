@@ -1,0 +1,10 @@
+TEST 2 (keyed index, 9,496 vectors)
+  KEY1 -> test 0, name shown on HEX
+    errors   (SW1:0=0) = ff0000 ok
+    checked  (SW1:0=1) = ff2518 ok
+    cycles   (SW1:0=2) = ff251d ok
+    signature(SW1:0=3) = ff4f6b ok
+    SW9 errors = 000992 ok
+    SW9 signature = 00f438 ok
+T-P6 sim: PASS (0 failures)
+tb/tb_p6.v:155: $finish called at 409790000 (1ps)

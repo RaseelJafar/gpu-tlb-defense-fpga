@@ -17,16 +17,16 @@ The DE1-SoC is built around an **Intel Cyclone V SoC** chip, which combines an F
 | Part | What it is | How this project uses it |
 |---|---|---|
 | FPGA, 5CSEMA5F31C6 | 32,070 ALMs (logic cells), 397 M10K memory blocks (about 4 Mbit of on-chip RAM), 87 DSP blocks | Holds every design: the keyed index, the TLB, the page walker, the detector, and the test data in ROM |
-| 50 MHz clock | On-board oscillator | Clocks all designs (1 cycle = 20 ns); a PLL derives the SDRAM clock in Phase 4b |
-| 64 MB SDRAM (FPGA side) | ISSI IS42S16320F, 16-bit | Holds the page tables; Phase 4b times real page walks in it |
-| USB-Blaster II | JTAG programmer built into the board | Uploads designs, and lets a host PC run tests and read every counter (Phases 4b and 5) |
+| 50 MHz clock | On-board oscillator | Clocks all designs (1 cycle = 20 ns); a PLL derives the SDRAM clock in Phases 4b and 6 |
+| 64 MB SDRAM (FPGA side) | ISSI IS42S16320F, 16-bit | Holds the page tables; Phases 4b and 6 time real page walks in it |
+| USB-Blaster II | JTAG programmer built into the board | Uploads designs, and lets a host PC run tests and read every counter (Phases 4b, 5 and 6) |
 | 10 slide switches, 4 push buttons | SW0 to SW9, KEY0 to KEY3 | Start a run, choose a mode, switch fault tests on and off, choose which counter to show |
 | 10 red LEDs, six 7-segment displays | LEDR0 to LEDR9, HEX0 to HEX5 | PASS / FAIL and status; counters shown as 6 hex digits |
 | ARM HPS | Dual-core Cortex-A9 that can run Linux | Not used yet; a possible place to run the detector in software (future work) |
 
 ## 2. Why we chose it
 
-- **Enough on-chip memory for exact checking.** Each design stores its full golden test set next to the hardware under test: up to 32,768 trace accesses with the simulator's expected outcome for every one, plus the 256 × 8 TLB itself (one 392-bit word per set). Phase 5 fills 92 % of the 397 M10K blocks. A board with less on-chip memory would force the tests to be split up or moved off chip.
+- **Enough on-chip memory for exact checking.** Each design stores its full golden test set next to the hardware under test: up to 32,768 trace accesses with the simulator's expected outcome for every one, plus the 256 × 8 TLB itself (one 392-bit word per set). Phase 5 fills 92 % of the 397 M10K blocks, and the merged Phase 6 design 94 %. A board with less on-chip memory would force the tests to be split up or moved off chip.
 - **Real DRAM next to the FPGA.** The 64 MB SDRAM lets us do real 4-level page walks and measure their time on the chip, instead of assuming a fixed walk latency as the simulator does.
 - **A processor on the same chip.** The ARM cores sit next to the FPGA logic, the way a hypervisor or driver would sit next to a GPU's TLB. This leaves a path to a software-controlled defence (detector and key generation in software) without changing boards.
 - **Simple, visible testing.** Switches, buttons, LEDs and six hex displays are enough to run every test and read every counter by hand, and fault switches can be flipped live as negative controls.
@@ -42,7 +42,7 @@ The DE1-SoC is built around an **Intel Cyclone V SoC** chip, which combines an F
 | Software | Quartus Prime **Lite 25.1std** with Cyclone V device support, on Windows |
 | Optional | Icarus Verilog and Python 3 for simulation (Linux, macOS or WSL) |
 
-The full switch-by-switch guide for the Phase 4b design is [`p4b_walk_timing/BOARD_GUIDE.md`](../../p4b_walk_timing/BOARD_GUIDE.md).
+The full switch-by-switch guide for the Phase 4b design is [`p4b_walk_timing/BOARD_GUIDE.md`](../../p4b_walk_timing/BOARD_GUIDE.md). For Phase 6, which runs three tests from one design, follow [`p6_demo/DEMO_SCRIPT.md`](../../p6_demo/DEMO_SCRIPT.md).
 
 > The JTAG chain has two devices: the ARM HPS is device 1 and the FPGA is **device 2**. That is why the scripts program `...sof@2`.
 
@@ -64,7 +64,7 @@ Build output (`db/`, `output_files/`, reports) is not kept in git; see `.gitigno
 3. *Auto Detect* → choose **5CSEMA5** when asked.
 4. Select the FPGA row → *Change File* → `output_files/<project>.sof` → tick *Program/Configure* → *Start*.
 
-A `.sof` is lost when the board is switched off. Booting from flash (`.jic`) is future work (Phase 6).
+A `.sof` is lost when the board is switched off. Booting the Phase 6 design from flash (`.jic`) is future work.
 
 **"No Hardware"** in the Programmer usually means the board is off or the cable is not selected in Hardware Setup.
 
@@ -78,10 +78,11 @@ A `.sof` is lost when the board is switched off. Booting from flash (`.jic`) is 
 | 4 | KEY0 (SW6:4 = k) | SW3:0 → HEX5..0 | `000000` mismatches for every k |
 | 4b | KEY0 (SW6:4 = k) | SW3:0 → HEX5..0 | mismatches `000000`, walk errors `000000`, avg walk `000032` (50) |
 | 5 | KEY0 | SW3:0 → HEX5..0 | `002824` (10,276 decisions), LEDR0 on |
+| 6 | KEY1 chooses test 2, 4b or 5, then KEY0 | as in that phase | test 2 `FF0000`, test 4b `000000`, test 5 `000C5C` (3,164 decisions), LEDR0 on |
 
 Each phase's README and summary has the full table of counter codes and expected values, including the fault switches.
 
-## 7. Scripted runs over JTAG (Phases 4b and 5)
+## 7. Scripted runs over JTAG (Phases 4b, 5 and 6)
 
 `board_run.bat` does everything without touching the board:
 
@@ -90,6 +91,8 @@ Each phase's README and summary has the full table of counter codes and expected
 3. `quartus_stp -t board_tests.tcl` sets the In-System Sources (like switches), starts each test, waits for "done" and saves every probe value to `logs/board_results.txt`.
 
 For Phase 5, `python3 tools/parse_board.py logs/board_results.txt` decodes the readout and compares it with `rom/expected.json` and `rom/expected_runs.csv`.
+
+Phase 6 has `run_tests_p6.bat` instead. It does **not** upload: program `output_files/p6_demo.sof` with the Programmer first. It then runs every test through the instances `P2`, `P4B` and `P5` and saves the readout to `logs/board_results_p6.txt`; `python3 tools/parse_board_p6.py logs/board_results_p6.txt` compares every value with akita and the PoC.
 
 Phase 4b also has `tests_all.bat` / `board_tests_all.tcl`, which runs every fault combination for every k (48 cases). It was written but **not run** on the board.
 

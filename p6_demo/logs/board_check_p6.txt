@@ -1,0 +1,34 @@
+TEST 2 (keyed index)
+  ok   normal        errors=0 checked=9496 cycles=9501 sig=4F6B first_bad=FF pass=1 fail=0
+  ok   fault         errors=2450 checked=9496 cycles=9501 sig=F438 first_bad=00 pass=0 fail=1
+  ok   normal_again  errors=0 checked=9496 cycles=9501 sig=4F6B first_bad=FF pass=1 fail=0
+TEST 4b (TLB + re-key + flush + page walks)
+  ok   off           mism=0 hits=19583 misses=13185 victim=3409 walks=13185 werr=0 walk avg/min/max=50/50/56 run=895998 rekeys=0 flushed=0 cross=108 ptinit=1411389 pass=1
+  ok   k16           mism=0 hits=17674 misses=15094 victim=5305 walks=15094 werr=0 walk avg/min/max=50/50/56 run=993165 rekeys=1 flushed=150 cross=125 ptinit=0 pass=1
+  ok   k8            mism=0 hits=14554 misses=18214 victim=8446 walks=18214 werr=0 walk avg/min/max=50/50/56 run=1152104 rekeys=3 flushed=446 cross=151 ptinit=0 pass=1
+  ok   k4            mism=0 hits=12215 misses=20553 victim=10784 walks=20553 werr=0 walk avg/min/max=50/50/56 run=1272475 rekeys=7 flushed=974 cross=322 ptinit=0 pass=1
+  ok   k2            mism=0 hits=11543 misses=21225 victim=11435 walks=21225 werr=0 walk avg/min/max=50/50/56 run=1310668 rekeys=15 flushed=1998 cross=565 ptinit=0 pass=1
+  ok   k1            mism=0 hits=11573 misses=21195 victim=11435 walks=21195 werr=0 walk avg/min/max=50/50/56 run=1317301 rekeys=31 flushed=2133 cross=807 ptinit=0 pass=1
+  ok   k16_noflush   mism=289 hits=17673 misses=15095 victim=5305 walks=15095 werr=0 walk avg/min/max=50/50/56 run=992700 rekeys=1 flushed=0 cross=291 ptinit=0 pass=0
+  ok   badleaf       mism=0 hits=19583 misses=13185 victim=3409 walks=13185 werr=9776 walk avg/min/max=50/50/56 run=896038 rekeys=0 flushed=0 cross=108 ptinit=1411387 pass=0
+  ok   off_again     mism=0 hits=19583 misses=13185 victim=3409 walks=13185 werr=0 walk avg/min/max=50/50/56 run=896058 rekeys=0 flushed=0 cross=108 ptinit=1411384 pass=1
+TEST 5 (detector, trimmed set)
+  ok   normal                 warm=0 smis=0 amis=0 benf=12 atk=12 fill=4 benany=24 sig=CAA98302 cycles=1317230 pass=1 diffs={}
+  ok   nomean                 warm=0 smis=684 amis=0 benf=12 atk=12 fill=4 benany=24 sig=A87F6E92 cycles=1317230 pass=0 diffs={}
+  ok   hpoff                  warm=0 smis=1700 amis=930 benf=12 atk=0 fill=4 benany=24 sig=69DAEB1E cycles=1317230 pass=0 diffs={}
+  ok   hpoff+nomean           warm=0 smis=2098 amis=930 benf=12 atk=0 fill=4 benany=24 sig=2FE344A2 cycles=1317230 pass=0 diffs={}
+  ok   period19               warm=0 smis=808 amis=57 benf=12 atk=12 fill=4 benany=24 sig=4F629A6F cycles=1320292 pass=0 diffs={}
+  ok   period19+nomean        warm=0 smis=1148 amis=57 benf=12 atk=12 fill=4 benany=24 sig=96A2B289 cycles=1320292 pass=0 diffs={}
+  ok   period19+hpoff         warm=0 smis=2168 amis=988 benf=12 atk=0 fill=4 benany=24 sig=DDE42316 cycles=1320292 pass=0 diffs={}
+  ok   all3                   warm=0 smis=2364 amis=988 benf=12 atk=0 fill=4 benany=24 sig=C9FD2889 cycles=1320292 pass=0 diffs={}
+  ok   warm+normal            warm=1 smis=0 amis=0 benf=8 atk=12 fill=4 benany=10 sig=CAA98302 cycles=1317230 pass=1 diffs={}
+  ok   warm+nomean            warm=1 smis=684 amis=0 benf=8 atk=12 fill=4 benany=10 sig=A87F6E92 cycles=1317230 pass=0 diffs={}
+  ok   warm+hpoff             warm=1 smis=1700 amis=924 benf=8 atk=0 fill=4 benany=10 sig=69DAEB1E cycles=1317230 pass=0 diffs={}
+  ok   warm+hpoff+nomean      warm=1 smis=2098 amis=924 benf=8 atk=0 fill=4 benany=10 sig=2FE344A2 cycles=1317230 pass=0 diffs={}
+  ok   warm+period19          warm=1 smis=808 amis=24 benf=8 atk=12 fill=4 benany=10 sig=4F629A6F cycles=1320292 pass=0 diffs={}
+  ok   warm+period19+nomean   warm=1 smis=1148 amis=24 benf=8 atk=12 fill=4 benany=10 sig=96A2B289 cycles=1320292 pass=0 diffs={}
+  ok   warm+period19+hpoff    warm=1 smis=2168 amis=950 benf=8 atk=0 fill=4 benany=10 sig=DDE42316 cycles=1320292 pass=0 diffs={}
+  ok   warm+all3              warm=1 smis=2364 amis=950 benf=8 atk=0 fill=4 benany=10 sig=C9FD2889 cycles=1320292 pass=0 diffs={}
+  ok   normal_again           warm=0 smis=0 amis=0 benf=12 atk=12 fill=4 benany=24 sig=CAA98302 cycles=1317230 pass=1 diffs={}
+  ok   run records read 52 / 52, field differences 0
+ALL MATCH

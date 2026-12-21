@@ -1,0 +1,64 @@
+TEST 5 (fused detector, trimmed set: 52 runs, 3,164 decisions)
+  KEY1 -> test 2, name shown on HEX
+  SW4=0 PoC rule
+    decisions = 000c5c ok
+    score mism = 000000 ok
+    alarm mism = 000000 ok
+    runs = 000034 ok
+    benign final = 00000c ok
+    attack final = 00000c ok
+    fill final = 000004 ok
+    benign any = 000018 ok
+    benign any60 = 00000a ok
+    attack lat = 00000c ok
+    fill lat = 000040 ok
+    bins = 0042ac ok
+    signature = a98302 ok
+    cycles=1317230  max decision=885  avg decision=350
+  SW4=1 60-round warm-up
+    decisions = 000c5c ok
+    score mism = 000000 ok
+    alarm mism = 000000 ok
+    runs = 000034 ok
+    benign final = 000008 ok
+    attack final = 00000c ok
+    fill final = 000004 ok
+    benign any = 00000a ok
+    benign any60 = 00000a ok
+    attack lat = 00000c ok
+    fill lat = 0001e0 ok
+    bins = 0042ac ok
+    signature = a98302 ok
+    cycles=1317230  max decision=885  avg decision=350
+   honeypot off (negative control)
+    decisions = 000c5c ok
+    score mism = 0006a4 ok
+    alarm mism = 0003a2 ok
+    runs = 000034 ok
+    benign final = 00000c ok
+    attack final = 000000 ok
+    fill final = 000004 ok
+    benign any = 000018 ok
+    benign any60 = 00000a ok
+    attack lat = 000000 ok
+    fill lat = 000040 ok
+    bins = 0042ac ok
+    signature = daeb1e ok
+    cycles=1317230  max decision=885  avg decision=350
+  SW4=1 + SW9 period 19
+    decisions = 000c5c ok
+    score mism = 000328 ok
+    alarm mism = 000018 ok
+    runs = 000034 ok
+    benign final = 000008 ok
+    attack final = 00000c ok
+    fill final = 000004 ok
+    benign any = 00000a ok
+    benign any60 = 00000a ok
+    attack lat = 00000c ok
+    fill lat = 0001e0 ok
+    bins = 0042e8 ok
+    signature = 629a6f ok
+    cycles=1320292  max decision=885  avg decision=351
+T-P6 sim: PASS (0 failures)
+tb/tb_p6.v:156: $finish called at 105482310000 (1ps)

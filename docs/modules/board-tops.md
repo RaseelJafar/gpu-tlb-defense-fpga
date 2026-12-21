@@ -10,6 +10,7 @@ Each phase has one top-level module that connects the block under test to the bo
 | `top_p4` | 4 | `NA`, `NE` = 32 epoch keys, `SLICE_B` = 10 (round = 2¹⁰ accesses), `DB_BITS` | — |
 | `top_p4b` | 4b | as Phase 4, plus `INIT_WAIT` = 10000 | 39 SDRAM pins (`DRAM_*`) |
 | `top_p5` | 5 | — (parameters live in `p5_core`) | — |
+| `top_p6` | 6 | `DB_BITS` = 19, `NAME_BITS` = 27 (name shown for about 2 s), `INIT_WAIT` = 10000 | 39 SDRAM pins (`DRAM_*`) |
 
 **Common board ports:** `CLOCK_50`, `KEY[3:0]` (active low), `SW[9:0]`, `LEDR[9:0]`, `HEX0` … `HEX5` (active low segments).
 
@@ -30,15 +31,39 @@ Each phase has one top-level module that connects the block under test to the bo
 
 Switches are sampled when KEY0 is pressed. Each phase README and summary lists every counter code and the value to expect.
 
-## JTAG readout (Phases 4b and 5)
+## JTAG readout (Phases 4b, 5 and 6)
 
-`top_p4b` and `top_p5` include an Intel In-System Sources & Probes block (`altsource_probe`). A host Tcl script (`board_tests.tcl`, run by `board_run.bat`) sets the sources like switches, presses start, waits and reads all counters, so no number is typed by hand.
+`top_p4b`, `top_p5` and the Phase 6 design include an Intel In-System Sources & Probes block (`altsource_probe`). A host Tcl script (`board_tests.tcl`, run by `board_run.bat`) sets the sources like switches, presses start, waits and reads all counters, so no number is typed by hand.
 
 | Instance | Probe bits | Source bits | Layout |
 |---|---|---|---|
 | `P4B` | 400 | 9 | 16 × 24-bit counters [383:0], run count [391:384], done 392, pass 393, fail 394, pt_ok 395, sd_init_done 396, mode [399:397]. Sources: [0] remote, [1] start, [2] clear, [5:3] k, [6] no flush, [7] bad leaf, [8] late capture |
-| `P5` | 469 | 14 | 14 × 24-bit counters [335:0], cycles [367:336], signature [399:368], run record [452:400], done 453, pass 454, fail 455, busy 456, faults [459:457], last alarm 460, run count [468:461]. Sources: [0] remote, [1] start, [10:3] run index, [13:11] {period19, hpoff, nomean} |
+| `P2` (Phase 6) | 100 | 4 | errors [15:0], checked [31:16], signature [47:32], cycles [79:48], first bad key [87:80], run count [95:88], done 96, pass 97, fail 98. Sources: [0] remote, [1] start, [2] fault, [3] clear |
+| `P5` | 469 | 14 | 14 × 24-bit counters [335:0], cycles [367:336], signature [399:368], run record [452:400], done 453, pass 454, fail 455, busy 456, faults [459:457], last alarm 460, run count [468:461]. Sources: [0] remote, [1] start, [10:3] run index, [13:11] {period19, hpoff, nomean}. Phase 6 adds source [14] = SW4 alarm rule (15 source bits) |
 
 All JTAG sources go through a 2-flop synchroniser before the 50 MHz logic uses them (see [../bugs-and-lessons.md](../bugs-and-lessons.md) for why).
 
-Because `altsource_probe` is an Intel IP, `top_p4b` and `top_p5` compile only in Quartus. The Icarus testbenches drive the core directly (`tb_p4b.v` uses `-DSIM`; `tb_p5.v` instantiates `p5_core`).
+In Phase 6, `P4B` has the Phase 4b layout and `P5` the Phase 5 layout, so the same decoding applies.
+
+Because `altsource_probe` is an Intel IP, `top_p4b`, `top_p5` and `top_p6` compile only in Quartus. The Icarus testbenches drive the core directly (`tb_p4b.v` and `tb_p6.v` use `-DSIM`; `tb_p5.v` instantiates `p5_core`).
+
+## Phase 6: one design for three tests
+
+`top_p6` holds three test units and chooses one with KEY1. Each unit is the datapath, counters and JTAG instance of its phase, with the buttons, display and LEDs taken out:
+
+| Unit | From | Changes |
+|---|---|---|
+| `p2_unit` | `top_de1soc` (Phase 2) | Vector ROM 39 bits wide instead of 48 (same data). JTAG instance `P2` is new |
+| `p4b_unit` | `top_p4b` (Phase 4b) | Trace ROM 50 bits wide instead of 64 (same data). PLL moved to `top_p6` |
+| `p5_unit` | `top_p5` (Phase 5) | Trimmed set (13 traces, 52 runs); SW4 selects the alarm rule; PASS also needs signature `CAA98302` |
+
+| Control | Job |
+|---|---|
+| KEY0 | Start the selected test |
+| KEY1 | Next test: 2 → 4b → 5 → 2; HEX shows `P   2`, `P  4b` or `P   5` |
+| KEY2 (hold) | Show the name of the selected test |
+| KEY3 (hold) | Clear the results of test 2 or 4b |
+| Switches | Same meaning as in the phase of the selected test; in test 5, SW4 = alarm rule (0 PoC, 1 60-round warm-up) |
+| LEDR7 | Heartbeat (blinks while the design runs) |
+
+All inputs, including the JTAG sources of the three instances, pass a 2-flop synchroniser. The full demo with expected values is [p6_demo/DEMO_SCRIPT.md](../../p6_demo/DEMO_SCRIPT.md).

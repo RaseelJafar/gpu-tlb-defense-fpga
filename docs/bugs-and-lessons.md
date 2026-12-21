@@ -4,6 +4,7 @@ Newest first. Each bug was caught by a check (simulation, a fault switch, or com
 
 | Phase | Bug | How it showed | Fix |
 |---|---|---|---|
+| 6 | The merged design did not fit: the three phases need 682 M10K blocks, the chip has 397 | Quartus built the 100,352-bit TLB from flip-flops (105,458 registers) and the fitter stopped (5,816 LABs needed, 3,207 available) | Packed the trace and vector ROM words narrower (round trip checked word by word), trimmed the detector set to 13 traces, and forced the TLB RAM into M10K (`ramstyle`). 374 M10K, all results unchanged |
 | 5 | Threshold constant in the RTL was 655,315,838 instead of 655,317,811 (a difference of 1.2 × 10⁻⁶ in the fused score) | Found while re-checking every reported number | Fixed in `p5_core.v` (`THR`). No decision lies between the two values, so all results stand. The corrected design was compiled but **not uploaded**; the board results were taken with the old constant |
 | 5 | Clock-domain crossing: the JTAG "start" source was used directly in the 50 MHz logic | 3 of 16 board runs: some counters held the sum of two runs (benign alarms 100 instead of 50); 30 re-reads gave the same value | 2-flop synchroniser on every JTAG source (`src_s1`, `src_s2` in `top_p5.v`); after re-upload all 9 modes and 168 records match. Simulation could not show this, because there the start signal is in the same clock as the logic |
 | 5 | Tcl test read the wrong probe bit for "done" (457 instead of 453) | Each test always waited for the full 10 s timeout | Offset fixed in `board_tests.tcl` |

@@ -3,7 +3,7 @@
 **Level 3 of the project "GPU Malware Detection and Prevention for AI Systems".**
 This repository takes the defence that the project first built in Python and then in a GPU simulator, and builds it as real hardware on a Terasic DE1-SoC board (Intel Cyclone V FPGA). Every result on the board is checked, item by item, against the simulator's own code.
 
-> **In one sentence:** we put a copy of a GPU's shared TLB on an FPGA, added our keyed set index, live re-keying with a flush, real page walks in DRAM and the fused attack detector, and showed that the hardware gives exactly the same answers as the simulator in **488,020 checks with 0 mismatches**.
+> **In one sentence:** we put a copy of a GPU's shared TLB on an FPGA, added our keyed set index, live re-keying with a flush, real page walks in DRAM and the fused attack detector, and showed that the hardware gives exactly the same answers as the simulator in **697,288 checks with 0 mismatches**. The last phase runs all of it from one design on the board.
 
 ---
 
@@ -15,8 +15,8 @@ This repository takes the defence that the project first built in Python and the
 - [The phases at a glance](#the-phases-at-a-glance)
 - [Try it](#try-it)
 - [Repository map](#repository-map)
-- [Documentation by reader](#documentation-by-reader)
-- [Status and what comes next](#status-and-what-comes-next)
+- [Documentation](#documentation)
+- [Status and future work](#status-and-future-work)
 - [Related repositories and reference](#related-repositories-and-reference)
 
 ---
@@ -55,6 +55,7 @@ New to the topic? Read [docs/background.md](docs/background.md) first. It explai
 | How long is a real page walk? | **50 cycles = 1.0 µs** at 50 MHz on the board's SDRAM (max 56 with a refresh). MGPUSim assumes a fixed 100 cycles |
 | What does re-keying cost when walks are timed? | +10.85 % run time at k = 16, up to +47.0 % at k = 1 (upper bound: no compute between accesses) |
 | Can the fused detector run in hardware, exactly? | Yes. 10,276 decisions, 0 score and 0 alarm differences from the Python PoC. Attack flagged at round 1, 7.3 µs per decision on average |
+| Do all the tests fit in one design? | Yes. Phase 6 runs the keyed index, the TLB with re-key, flush and page walks, and the detector from one bitstream: 374 of 397 memory blocks, timing met, every board value equal to akita and the PoC |
 | Is each checker honest? | Yes. Every phase has fault switches (negative controls) that must, and do, produce mismatches |
 
 ## How every phase is verified
@@ -87,6 +88,7 @@ Each phase builds on the one before. Every folder is a self-contained Quartus pr
 | 4 | [`p4_rekey_flush/`](p4_rekey_flush/) | Re-key every k rounds + FlushPID of the victim | 0 mismatches for every k; no-flush fault caught | 1,581 ALMs, 266 M10K |
 | 4b | [`p4b_walk_timing/`](p4b_walk_timing/) | Real 4-level page walks in SDRAM; TLB stalls on a miss; JTAG readout | Walk = 50 cycles; +10.85 % at k = 16 | 2,202 ALMs, 266 M10K |
 | 5 | [`p5_detector/`](p5_detector/) | The fused detector (rhythm DFT + honeypot + fusion) on chip | 10,276 decisions, 0 differences | 1,924 ALMs, 364 M10K, 23 DSP |
+| 6 | [`p6_demo/`](p6_demo/) | Phases 2, 4b and a trimmed Phase 5 in one design, chosen with a button | All three tests match akita and the PoC; 0 differences | 4,448 ALMs, 374 M10K, 23 DSP |
 
 All numbers with their sources: [docs/results.md](docs/results.md).
 
@@ -98,8 +100,10 @@ flowchart TB
     P3 --> P4["Phase 4<br/>+ re-key every k rounds<br/>+ FlushPID"]
     P4 --> P4b["Phase 4b<br/>+ sdram_ctrl.v, pt_walker.v<br/>(timed page walks)"]
     P2 -.-> P5["Phase 5<br/>p5_core.v<br/>(fused detector)"]
-    P4b -.-> P6["Phase 6 (future)<br/>one standalone design in flash"]
-    P5 -.-> P6
+    P2 --> P6["Phase 6<br/>one demo design:<br/>tests 2, 4b and 5"]
+    P4b --> P6
+    P5 --> P6
+    P6 -.-> F["Next: boot from flash<br/>(future)"]
 ```
 
 ## Try it
@@ -117,9 +121,10 @@ cd ../p3_tlb_replay && sh run_t4.sh    # ~25 s    -> "T4-sim: PASS"
 cd ../p4_rekey_flush && sh run_t5.sh   # ~1 min   -> "T5-sim: PASS" (6 values of k, 0 mismatches each)
 cd ../p4b_walk_timing && sh run_t6.sh  # ~2.5 min -> "T6-sim: PASS" (with an SDRAM chip model)
 cd ../p5_detector && sh run_p5.sh      # ~20 s    -> "RESULT mode=0 10276 0 0 168 ..."
+cd ../p6_demo && sh run_sim.sh +t2     # < 1 s    -> "T-P6 sim: PASS (0 failures)" (+t4b ~3 min, +t5 ~2.5 min)
 ```
 
-All six reproduce the saved logs byte for byte with Icarus Verilog 12. Times are from a 4-core Linux machine.
+All seven reproduce the saved logs byte for byte with Icarus Verilog 12. Times are from a 4-core Linux machine.
 
 Each phase README says what the output should be.
 
@@ -135,7 +140,7 @@ Install **Quartus Prime Lite 25.1std** with Cyclone V support. Open the phase's 
 2. Quartus → *Tools → Programmer* → *Hardware Setup* = `DE-SoC [USB-1]` → *Auto Detect* → pick **5CSEMA5** → *Change File* → `output_files/<project>.sof` → tick *Program/Configure* → *Start*.
 3. Press **KEY0**. Read the counters on the HEX displays, choosing which one with the switches.
 
-Phases 4b and 5 can also run and read every counter over the USB cable with `board_run.bat`. See [docs/de1-soc/](docs/de1-soc/) for the board, why we chose it, and how to run each design.
+Phases 4b and 5 can also run and read every counter over the USB cable with `board_run.bat`, and Phase 6 with `run_tests_p6.bat`. See [docs/de1-soc/](docs/de1-soc/) for the board, why we chose it, and how to run each design.
 
 ## Repository map
 
@@ -151,7 +156,8 @@ Phases 4b and 5 can also run and read every counter over the USB cable with `boa
 ├── p3_tlb_replay/            Phase 3: full region TLB, trace replay
 ├── p4_rekey_flush/           Phase 4: live re-key + FlushPID
 ├── p4b_walk_timing/          Phase 4b: page walks timed on SDRAM, JTAG readout
-└── p5_detector/              Phase 5: fused detector on chip (golden/ = PoC-made inputs)
+├── p5_detector/              Phase 5: fused detector on chip (golden/ = PoC-made inputs)
+└── p6_demo/                  Phase 6: one demo design with tests 2, 4b and 5
 ```
 
 Inside every phase folder the layout is the same:
@@ -165,8 +171,8 @@ Inside every phase folder the layout is the same:
 | `vectors/` or `rom/` | Golden data packed as `.hex` for `$readmemh`, plus the source CSVs |
 | `tools/` | Go tests that export golden data from akita, and Python packers |
 | `*.qpf`, `*.qsf`, `*.sdc` | Quartus project, pin assignments, timing constraints |
-| `run_t*.sh` | Simulation script |
-| `compile_*.bat`, `board_run.bat`, `*.tcl` | Windows compile, upload and JTAG test scripts |
+| `run_t*.sh`, `run_p5.sh`, `run_sim.sh` | Simulation script |
+| `compile_*.bat`, `board_run.bat`, `run_tests_p6.bat`, `*.tcl` | Windows compile, upload and JTAG test scripts |
 | `logs/`, `t*_result.log` | Compile logs, simulation output and board readouts kept as evidence |
 
 ## Documentation
@@ -183,15 +189,15 @@ Inside every phase folder the layout is the same:
 
 ## Status and future work
 
-Phases 0 to 5 are complete and confirmed on the board. Possible next steps:
+Phases 0 to 6 are complete and confirmed on the board. Possible next steps:
 
-- **Phase 6:** merge Phases 2, 4b and 5 into one design that boots from the board's flash and runs without a host PC.
+- **Boot from flash:** store the Phase 6 design in the board's flash (`.jic`) so it starts on power-up without a host PC.
 - **Live loop:** feed per-round TLB fills straight into the detector and trigger re-key + flush on an alarm, closing Detect → Prevent on one chip.
 - **Phase 7:** run the detector on the board's ARM cores.
 
 Details: [docs/future-work.md](docs/future-work.md).
 
-**Main limitations** (each is explained in its phase summary): the TLB traces are synthetic two-tenant workloads replayed back to back with no compute between accesses, so the slowdown is an upper bound; the attacker is modelled at translation level, as in the simulator; Layers A and B of the detector come from host data in ROM; designs are loaded as volatile `.sof` files.
+**Main limitations** (each is explained in its phase summary): the TLB traces are synthetic two-tenant workloads replayed back to back with no compute between accesses, so the slowdown is an upper bound; the attacker is modelled at translation level, as in the simulator; Layers A and B of the detector come from host data in ROM; designs are loaded as volatile `.sof` files; the Phase 6 detector runs a trimmed set of 13 of the 42 traces.
 
 ## Related repositories and reference
 

@@ -13,6 +13,7 @@ Every number on this page was counted by the FPGA and read from the board (HEX d
 | 4 | 0 mismatches for k = off, 1, 2, 4, 8, 16 | [PHASE4_SUMMARY.md](../p4_rekey_flush/PHASE4_SUMMARY.md) |
 | 4b | Walk 50 cycles (1.0 µs); +10.85 % run time at k = 16 | [PHASE4B_SUMMARY.md](../p4b_walk_timing/PHASE4B_SUMMARY.md) |
 | 5 | 10,276 decisions, 0 score and 0 alarm differences | [PHASE5_SUMMARY.md](../p5_detector/PHASE5_SUMMARY.md) |
+| 6 | Tests 2, 4b and 5 in one design: every value equals akita and the PoC | [PHASE6_SUMMARY.md](../p6_demo/PHASE6_SUMMARY.md) |
 
 ## 2. Cost of the keyed index (Phase 2)
 
@@ -68,9 +69,33 @@ Hit rate 59.76 % published vs 59.78 % keyed: the key alone does not slow down be
 
 All 7 fault combinations matched the model. With the honeypot off (SW8) no attack run alarms, which shows the honeypot is what catches this attack.
 
-**Finding:** evaluated after every round instead of on the full trace, Layer C (rhythm) makes every non-idle benign trace alarm at round 8, because with 8 to 20 samples the slice frequency falls in DFT bins 0 to 1. A 60-round warm-up for Layer C removes all benign alarms with A = 0 and keeps the attack latency at 1 round. Choosing a policy for per-round use is discussed in [future-work.md](future-work.md).
+**Finding:** evaluated after every round instead of on the full trace, Layer C (rhythm) makes every non-idle benign trace alarm at round 8, because with 8 to 20 samples the slice frequency falls in DFT bins 0 to 1. A 60-round warm-up for Layer C removes all benign alarms with A = 0 and keeps the attack latency at 1 round. Choosing a policy for per-round use is discussed in [future-work.md](future-work.md). Phase 6 adds a switch that applies this warm-up to the alarms (§ 6).
 
-## 6. Comparison across the three levels
+## 6. One design for all tests (Phase 6)
+
+Phases 2, 4b and a trimmed Phase 5 run from one bitstream. KEY1 chooses the test. Every result below was read over JTAG and compared with akita and the PoC model by `tools/parse_board_p6.py`: **ALL MATCH**, 0 differences.
+
+| Test | Board result |
+|---|---|
+| 2: keyed index | 9,496 vectors, 0 errors, signature `4F6B`; SW9 fault 2,450 errors (caught) |
+| 4b: TLB + re-key + flush + walks | For k = off, 16, 8, 4, 2, 1: hits, misses, victim misses, re-keys, flushed entries and cross-tenant evictions equal akita; 0 mismatches, 0 walk errors, walk 50 cycles. Run time +10.8 % at k = 16, +47.0 % at k = 1, as in Phase 4b |
+| 4b faults | no flush → 289 mismatches; bad leaf → 9,776 walk errors |
+| 5: detector (13 traces, 52 runs) | 3,164 decisions, 0 score and 0 alarm differences in all 16 switch settings; 52 / 52 run records equal the model |
+
+**Two alarm rules on chip (test 5):**
+
+| | PoC rule (SW4 down) | 60-round warm-up (SW4 up) |
+|---|---|---|
+| Attack runs flagged | 12 / 12, at round 1 | 12 / 12, at round 1 |
+| Benign runs that alarm at some round | 24 / 32 | **10 / 32** |
+| Benign runs alarming at the end | 12 / 32 | 8 / 32 |
+| Fill-attack runs, first alarm | round 8 (8 runs) | round 60 (8 runs) |
+
+The warm-up removes most per-round false alarms without slowing the main attack; the cost is a later alarm on the slow fill attack.
+
+**Resources:** 4,448 ALMs (14 %), 374 of 397 M10K (94 %), 23 DSP; setup slack +0.20 ns at 50 MHz. To fit, the Phase 2 and Phase 4b ROM words were packed narrower (checked word by word) and the detector set was trimmed; see [p6_demo/README.md](../p6_demo/README.md#making-it-fit).
+
+## 7. Comparison across the three levels
 
 | | Level 1: PoC (Python) | Level 2: MGPUSim | Level 3: FPGA |
 |---|---|---|---|
@@ -82,6 +107,6 @@ All 7 fault combinations matched the model. With the honeypot off (SW8) no attac
 
 **Why the slowdowns differ:** the FPGA trace runs translations back to back. A real GPU computes between translations, so the same extra walks are a smaller share of total time. The FPGA number is an upper bound. Replaying a timed GEMM trace from MGPUSim on the board would make the two directly comparable; it is listed in [future-work.md](future-work.md).
 
-## 7. Resource use
+## 8. Resource use
 
 See [architecture.md § 5](architecture.md#5-resource-use).

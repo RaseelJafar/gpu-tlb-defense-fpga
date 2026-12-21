@@ -69,3 +69,12 @@ The integer score never differs from the PoC's floating-point score by more than
 ## Resources
 
 1,924 ALMs, 364 M10K (92 %, mostly the 1,954 recorded fill rows), 23 DSP blocks.
+
+## Phase 6 copy
+
+`p6_demo/rtl/p5_core.v` is the same core with two additions:
+
+- The ROM depths are parameters (`NTROM`, `NTW`, `NBQ`, `NGOLD`; the defaults are the full Phase 5 set). Phase 6 sets them for 13 traces: 35,840, 3,212, 1,582 and 3,164.
+- A `warm` input (SW4) selects the alarm rule: 0 = the PoC rule (rhythm layer counted from round 8), 1 = the 60-round warm-up drives every alarm. The golden word gains one bit (the warm-up alarm), so `gold` is 33 bits wide. Scores and the signature do not depend on `warm`.
+
+With the trimmed set the normal values are 3,164 prefixes, 52 runs, 0 / 0 mismatches and signature `CAA98302`; see [p6_demo/rom/](../../p6_demo/rom/README.md).
