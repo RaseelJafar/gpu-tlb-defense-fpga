@@ -44,6 +44,21 @@ python3 tools/pack_p5.py golden rom
 
 `golden/` holds the outputs of `make_golden.py` that the committed ROMs were built from. Running `python3 tools/pack_p5.py golden rom` on it was checked: every file in `rom/` comes out byte-identical. See [`p5_detector/golden/README.md`](../p5_detector/golden/README.md).
 
+## Phases 6 and 7
+
+These phases need no new export from akita or the PoC.
+
+- **Phase 6** repacks the Phase 2 and 4b vectors and the Phase 5 `golden/` data. The steps are in [`p6_demo/README.md`](../p6_demo/README.md#run).
+- **Phase 7** uses the Phase 6 trace and keys. Its golden data comes from a bit-exact model of the loop, whose TLB part is first checked against akita's totals and outcomes:
+
+```sh
+cd p7_live_loop
+python3 tools/check_tlbmodel.py   # every k ends with "= akita"
+python3 tools/pack_p7.py          # writes rom/gold7.hex, rom/tw7.hex, rom/expected.json
+```
+
+Both were run: the TLB model equals akita for every k, and `rom/` comes out byte-identical.
+
 ## File formats
 
 Each `vectors/` and `rom/` folder has a README with the bit layout of every `.hex` word.

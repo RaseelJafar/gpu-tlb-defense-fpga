@@ -3,7 +3,7 @@
 **Level 3 of the project "GPU Malware Detection and Prevention for AI Systems".**
 This repository takes the defence that the project first built in Python and then in a GPU simulator, and builds it as real hardware on a Terasic DE1-SoC board (Intel Cyclone V FPGA). Every result on the board is checked, item by item, against the simulator's own code.
 
-> **In one sentence:** we put a copy of a GPU's shared TLB on an FPGA, added our keyed set index, live re-keying with a flush, real page walks in DRAM and the fused attack detector, and showed that the hardware gives exactly the same answers as the simulator in **697,288 checks with 0 mismatches**. The last phase runs all of it from one design on the board.
+> **In one sentence:** we put a copy of a GPU's shared TLB on an FPGA, added our keyed set index, live re-keying with a flush, real page walks in DRAM and the fused attack detector, and showed that the hardware gives exactly the same answers as the simulator in **703,432 checks with 0 mismatches**. The last two phases run it all from one design, and then run prevention and live detection together, round by round, on one chip.
 
 ---
 
@@ -56,7 +56,8 @@ New to the topic? Read [docs/background.md](docs/background.md) first. It explai
 | What does re-keying cost when walks are timed? | +10.85 % run time at k = 16, up to +47.0 % at k = 1 (upper bound: no compute between accesses) |
 | Can the fused detector run in hardware, exactly? | Yes. 10,276 decisions, 0 score and 0 alarm differences from the Python PoC. Attack flagged at round 1, 7.3 µs per decision on average |
 | Do all the tests fit in one design? | Yes. Phase 6 runs the keyed index, the TLB with re-key, flush and page walks, and the detector from one bitstream: 374 of 397 memory blocks, timing met, every board value equal to akita and the PoC |
-| Is each checker honest? | Yes. Every phase has fault switches (negative controls) that must, and do, produce mismatches |
+| Can prevention and detection run together, live? | Yes. Phase 7 re-keys every k rounds and scores each round's TLB fills as it ends: no false alarms, and with the current-round honeypot an attack is caught in the round it starts, 1.5 to 18.6 µs after that round ends; all 64 switch settings equal the model |
+| Is each checker honest? | Yes. Phases 2 to 6 have fault switches (negative controls) that must, and do, produce mismatches. Phase 7 reuses the same TLB and detector, checked against the model in every round |
 
 ## How every phase is verified
 
@@ -89,6 +90,7 @@ Each phase builds on the one before. Every folder is a self-contained Quartus pr
 | 4b | [`p4b_walk_timing/`](p4b_walk_timing/) | Real 4-level page walks in SDRAM; TLB stalls on a miss; JTAG readout | Walk = 50 cycles; +10.85 % at k = 16 | 2,202 ALMs, 266 M10K |
 | 5 | [`p5_detector/`](p5_detector/) | The fused detector (rhythm DFT + honeypot + fusion) on chip | 10,276 decisions, 0 differences | 1,924 ALMs, 364 M10K, 23 DSP |
 | 6 | [`p6_demo/`](p6_demo/) | Phases 2, 4b and a trimmed Phase 5 in one design, chosen with a button | All three tests match akita and the PoC; 0 differences | 4,448 ALMs, 374 M10K, 23 DSP |
+| 7 | [`p7_live_loop/`](p7_live_loop/) | Live loop: re-key + flush every k rounds, and the detector scoring each round's real TLB fills | 64 settings × 96 rounds, 0 mismatches; 0 false alarms; k = 16 costs +26.9 % | 2,988 ALMs, 221 M10K, 23 DSP |
 
 All numbers with their sources: [docs/results.md](docs/results.md).
 
@@ -103,6 +105,8 @@ flowchart TB
     P2 --> P6["Phase 6<br/>one demo design:<br/>tests 2, 4b and 5"]
     P4b --> P6
     P5 --> P6
+    P4b --> P7["Phase 7<br/>live loop: prevent every k rounds<br/>+ live_det.v on real TLB fills"]
+    P5 --> P7
     P6 -.-> F["Next: boot from flash<br/>(future)"]
 ```
 
@@ -122,9 +126,10 @@ cd ../p4_rekey_flush && sh run_t5.sh   # ~1 min   -> "T5-sim: PASS" (6 values of
 cd ../p4b_walk_timing && sh run_t6.sh  # ~2.5 min -> "T6-sim: PASS" (with an SDRAM chip model)
 cd ../p5_detector && sh run_p5.sh      # ~20 s    -> "RESULT mode=0 10276 0 0 168 ..."
 cd ../p6_demo && sh run_sim.sh +t2     # < 1 s    -> "T-P6 sim: PASS (0 failures)" (+t4b ~3 min, +t5 ~2.5 min)
+cd ../p7_live_loop && sh run_sim.sh +cfgs=37   # ~1 min -> "RESULT cfg=37 mism=0 rounds=96 ... pass=1"
 ```
 
-All seven reproduce the saved logs byte for byte with Icarus Verilog 12. Times are from a 4-core Linux machine.
+All eight reproduce the saved logs byte for byte with Icarus Verilog 12. Times are from a 4-core Linux machine.
 
 Each phase README says what the output should be.
 
@@ -140,7 +145,7 @@ Install **Quartus Prime Lite 25.1std** with Cyclone V support. Open the phase's 
 2. Quartus → *Tools → Programmer* → *Hardware Setup* = `DE-SoC [USB-1]` → *Auto Detect* → pick **5CSEMA5** → *Change File* → `output_files/<project>.sof` → tick *Program/Configure* → *Start*.
 3. Press **KEY0**. Read the counters on the HEX displays, choosing which one with the switches.
 
-Phases 4b and 5 can also run and read every counter over the USB cable with `board_run.bat`, and Phase 6 with `run_tests_p6.bat`. See [docs/de1-soc/](docs/de1-soc/) for the board, why we chose it, and how to run each design.
+Phases 4b and 5 can also run and read every counter over the USB cable with `board_run.bat`, and Phases 6 and 7 with `run_tests_p6.bat` and `run_tests_p7.bat`. See [docs/de1-soc/](docs/de1-soc/) for the board, why we chose it, and how to run each design.
 
 ## Repository map
 
@@ -157,7 +162,8 @@ Phases 4b and 5 can also run and read every counter over the USB cable with `boa
 ├── p4_rekey_flush/           Phase 4: live re-key + FlushPID
 ├── p4b_walk_timing/          Phase 4b: page walks timed on SDRAM, JTAG readout
 ├── p5_detector/              Phase 5: fused detector on chip (golden/ = PoC-made inputs)
-└── p6_demo/                  Phase 6: one demo design with tests 2, 4b and 5
+├── p6_demo/                  Phase 6: one demo design with tests 2, 4b and 5
+└── p7_live_loop/             Phase 7: prevention and live detection on one chip
 ```
 
 Inside every phase folder the layout is the same:
@@ -172,7 +178,7 @@ Inside every phase folder the layout is the same:
 | `tools/` | Go tests that export golden data from akita, and Python packers |
 | `*.qpf`, `*.qsf`, `*.sdc` | Quartus project, pin assignments, timing constraints |
 | `run_t*.sh`, `run_p5.sh`, `run_sim.sh` | Simulation script |
-| `compile_*.bat`, `board_run.bat`, `run_tests_p6.bat`, `*.tcl` | Windows compile, upload and JTAG test scripts |
+| `compile_*.bat`, `board_run.bat`, `run_tests_p6.bat`, `run_tests_p7.bat`, `*.tcl` | Windows compile, upload and JTAG test scripts |
 | `logs/`, `t*_result.log` | Compile logs, simulation output and board readouts kept as evidence |
 
 ## Documentation
@@ -189,15 +195,15 @@ Inside every phase folder the layout is the same:
 
 ## Status and future work
 
-Phases 0 to 6 are complete and confirmed on the board. Possible next steps:
+Phases 0 to 7 are complete and confirmed on the board. Possible next steps:
 
 - **Boot from flash:** store the Phase 6 design in the board's flash (`.jic`) so it starts on power-up without a host PC.
-- **Live loop:** feed per-round TLB fills straight into the detector and trigger re-key + flush on an alarm, closing Detect → Prevent on one chip.
-- **Phase 7:** run the detector on the board's ARM cores.
+- **Real attacker on chip:** let the attacker make real TLB accesses in Phase 7, so its leak under each k is measured on the chip, not only in the PoC and the simulator.
+- **Detector in software:** run the detector on the board's ARM cores and generate keys at run time.
 
 Details: [docs/future-work.md](docs/future-work.md).
 
-**Main limitations** (each is explained in its phase summary): the TLB traces are synthetic two-tenant workloads replayed back to back with no compute between accesses, so the slowdown is an upper bound; the attacker is modelled at translation level, as in the simulator; Layers A and B of the detector come from host data in ROM; designs are loaded as volatile `.sof` files; the Phase 6 detector runs a trimmed set of 13 of the 42 traces.
+**Main limitations** (each is explained in its phase summary): the TLB traces are synthetic two-tenant workloads replayed back to back with no compute between accesses, so the slowdown is an upper bound; the attacker is modelled at translation level, as in the simulator; Layers A and B of the detector come from host data in ROM; designs are loaded as volatile `.sof` files; the Phase 6 detector runs a trimmed set of 13 of the 42 traces; in Phase 7 the attacker's footprint is fed into the detector rather than made of real TLB accesses, and the re-key runs on a timer, not on the alarm.
 
 ## Related repositories and reference
 

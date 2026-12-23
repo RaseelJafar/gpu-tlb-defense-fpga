@@ -78,3 +78,25 @@ The integer score never differs from the PoC's floating-point score by more than
 - A `warm` input (SW4) selects the alarm rule: 0 = the PoC rule (rhythm layer counted from round 8), 1 = the 60-round warm-up drives every alarm. The golden word gains one bit (the warm-up alarm), so `gold` is 33 bits wide. Scores and the signature do not depend on `warm`.
 
 With the trimmed set the normal values are 3,164 prefixes, 52 runs, 0 / 0 mismatches and signature `CAA98302`; see [p6_demo/rom/](../../p6_demo/rom/README.md).
+
+## Phase 7: `live_det`
+
+**File:** `p7_live_loop/rtl/live_det.v`
+
+The same arithmetic as `p5_core` (row reduction with fills capped at 8, 9-bin rhythm DFT with mean removal and Parseval normalisation in Q24, honeypot over the 8 dark sets, fusion against the same threshold), run **live**, one round at a time:
+
+- The fill row comes from a RAM that the TLB fills during the round (64 words × 4 sets × 4 bits), not from a ROM.
+- One long run: the running sums are kept from round to round, and a `rst_run` pulse starts a new run. A `go` pulse scores the round now in the RAM.
+- A = 0 and B = 0.530 (the benign telemetry value, parameter `BQ`), so the chip decides with C and H only.
+- `atk` = 1 replaces the round's row with the attacker footprint (fill 8 in every set), as in the Phase 5 attack traces.
+- `warm` = 1 applies the 60-round warm-up to Layer C (Phase 7 always sets it).
+- `hwin` selects the honeypot window: 0 = mean of the dark-set fills over all rounds (the PoC), 1 = the current round only (Dₖ / 64).
+
+| Parameter | Default | Meaning |
+|---|---|---|
+| `NTW` | 4,628 | Twiddles for N = 8 … 96 (`rom/tw7.hex`) |
+| `THR` | 655317811 | Same threshold as Phase 5 |
+| `BQ` | 8894903 | B = 0.530 in Q24 |
+| `W60` | 60 | Rhythm warm-up length |
+
+Outputs per round: `alarm`, `score` (Q24 × 100), `N` (rounds scored), the row sums `Sk_o` and `Dk_o`, and a `done` pulse. A round takes about 620 cycles on average and at most 1,096.

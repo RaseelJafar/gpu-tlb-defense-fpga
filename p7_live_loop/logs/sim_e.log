@@ -1,0 +1,5 @@
+RESULT cfg=37 mism=0 rounds=96 alarms=0 rekeys=5 frekeys=0 first=0 react=0 misses=33549 vmiss=15915 cycles=2354636 flushed=793 werr=0 dmax=1064 hits=64755 dcyc=59259 sig=318002175 pass=1 viol=0
+RESULT cfg=61 mism=0 rounds=96 alarms=16 rekeys=5 frekeys=0 first=81 react=929 misses=33549 vmiss=15915 cycles=2354510 flushed=793 werr=0 dmax=1064 hits=64755 dcyc=59259 sig=941233274 pass=1 viol=0
+RESULT cfg=45 mism=0 rounds=96 alarms=96 rekeys=5 frekeys=0 first=1 react=73 misses=33549 vmiss=15915 cycles=2302440 flushed=793 werr=0 dmax=73 hits=64755 dcyc=7104 sig=4294967295 pass=1 viol=0
+RESULT cfg=0 mism=0 rounds=96 alarms=0 rekeys=0 frekeys=0 first=0 react=0 misses=23727 vmiss=6141 cycles=1858923 flushed=0 werr=0 dmax=1096 hits=74577 dcyc=62331 sig=411888465 pass=1 viol=0
+tb/tb_p7.v:70: $finish called at 205671910000 (1ps)

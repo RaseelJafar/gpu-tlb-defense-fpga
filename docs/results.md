@@ -14,6 +14,7 @@ Every number on this page was counted by the FPGA and read from the board (HEX d
 | 4b | Walk 50 cycles (1.0 µs); +10.85 % run time at k = 16 | [PHASE4B_SUMMARY.md](../p4b_walk_timing/PHASE4B_SUMMARY.md) |
 | 5 | 10,276 decisions, 0 score and 0 alarm differences | [PHASE5_SUMMARY.md](../p5_detector/PHASE5_SUMMARY.md) |
 | 6 | Tests 2, 4b and 5 in one design: every value equals akita and the PoC | [PHASE6_SUMMARY.md](../p6_demo/PHASE6_SUMMARY.md) |
+| 7 | Live loop, 64 settings × 96 rounds: 0 mismatches, 0 false alarms; k = 16 costs +26.9 % | [PHASE7_SUMMARY.md](../p7_live_loop/PHASE7_SUMMARY.md) |
 
 ## 2. Cost of the keyed index (Phase 2)
 
@@ -95,7 +96,37 @@ The warm-up removes most per-round false alarms without slowing the main attack;
 
 **Resources:** 4,448 ALMs (14 %), 374 of 397 M10K (94 %), 23 DSP; setup slack +0.20 ns at 50 MHz. To fit, the Phase 2 and Phase 4b ROM words were packed narrower (checked word by word) and the detector set was trimmed; see [p6_demo/README.md](../p6_demo/README.md#making-it-fit).
 
-## 7. Comparison across the three levels
+## 7. Prevention and live detection on one chip (Phase 7)
+
+Each run is 96 rounds (the Phase 4 trace replayed 3 times). Every k rounds the victim is re-keyed and flushed; at the end of every round the detector scores the fills the TLB just counted. All 64 switch settings (8 values of k × 4 scenarios × 2 honeypot windows) were run on the board: every setting has 96 rounds, 0 round mismatches with the model and 0 walk errors.
+
+**Cost of prevention** (benign run):
+
+| k | Re-keys | Page walks | Run time | Cost vs off |
+|---|---|---|---|---|
+| off | 0 | 23,727 | 37.1 ms | — |
+| 64 | 1 | 25,782 | 39.2 ms | +5.6 % |
+| 32 | 2 | 27,823 | 41.3 ms | +11.2 % |
+| 16 | 5 | 33,549 | 47.1 ms | **+26.9 %** |
+| 8 | 11 | 43,062 | 56.8 ms | +53.0 % |
+| 4 | 23 | 50,251 | 64.2 ms | +72.9 % |
+| 2 | 47 | 52,271 | 66.4 ms | +79.0 % |
+| 1 | 95 | 51,965 | 66.6 ms | +79.5 % |
+
+The cost is higher than in Phase 4b (+10.85 % at k = 16) because the trace is replayed: without re-keying, the TLB keeps almost everything after the first pass, and each re-key throws that away. As before, there is no compute between accesses, so these are upper bounds.
+
+**Live detection** (the same for every k; the rhythm layer uses the 60-round warm-up):
+
+| Scenario | Honeypot = current round | Honeypot = mean over all rounds (PoC) |
+|---|---|---|
+| Benign | 0 alarms | 0 alarms |
+| Attack from round 1 | round 1, 1.5 µs after the round | round 1 |
+| Attack from round 41 | round 41, 11.4 µs | never detected |
+| Attack from round 81 | round 81, 18.6 µs | never detected |
+
+**Finding:** the PoC honeypot averages the dark-set fills over all rounds, so an attack that starts late moves the mean too slowly to cross the threshold. Scoring the honeypot on the current round catches it in its first round, with no false alarms. The detector takes about 620 cycles per round on average (3 % of a round) and at most 1,096 cycles (22 µs).
+
+## 8. Comparison across the three levels
 
 | | Level 1: PoC (Python) | Level 2: MGPUSim | Level 3: FPGA |
 |---|---|---|---|
@@ -107,6 +138,6 @@ The warm-up removes most per-round false alarms without slowing the main attack;
 
 **Why the slowdowns differ:** the FPGA trace runs translations back to back. A real GPU computes between translations, so the same extra walks are a smaller share of total time. The FPGA number is an upper bound. Replaying a timed GEMM trace from MGPUSim on the board would make the two directly comparable; it is listed in [future-work.md](future-work.md).
 
-## 8. Resource use
+## 9. Resource use
 
 See [architecture.md § 5](architecture.md#5-resource-use).

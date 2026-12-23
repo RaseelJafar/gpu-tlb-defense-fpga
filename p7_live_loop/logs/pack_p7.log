@@ -1,0 +1,65 @@
+0 {'k': 0, 'start': 0, 'detector': 'H mean', 'first_alarm': 0, 'alarms': 0, 'false_alarms': 0, 'rekeys': 0, 'flushed': 0, 'misses': 23727, 'vmiss': 6141, 'hits': 74577}
+1 {'k': 1, 'start': 0, 'detector': 'H mean', 'first_alarm': 0, 'alarms': 0, 'false_alarms': 0, 'rekeys': 95, 'flushed': 6399, 'misses': 51965, 'vmiss': 34305, 'hits': 46339}
+2 {'k': 2, 'start': 0, 'detector': 'H mean', 'first_alarm': 0, 'alarms': 0, 'false_alarms': 0, 'rekeys': 47, 'flushed': 6263, 'misses': 52271, 'vmiss': 34305, 'hits': 46033}
+3 {'k': 4, 'start': 0, 'detector': 'H mean', 'first_alarm': 0, 'alarms': 0, 'false_alarms': 0, 'rekeys': 23, 'flushed': 3201, 'misses': 50251, 'vmiss': 32352, 'hits': 48053}
+4 {'k': 8, 'start': 0, 'detector': 'H mean', 'first_alarm': 0, 'alarms': 0, 'false_alarms': 0, 'rekeys': 11, 'flushed': 1632, 'misses': 43062, 'vmiss': 25338, 'hits': 55242}
+5 {'k': 16, 'start': 0, 'detector': 'H mean', 'first_alarm': 0, 'alarms': 0, 'false_alarms': 0, 'rekeys': 5, 'flushed': 793, 'misses': 33549, 'vmiss': 15915, 'hits': 64755}
+6 {'k': 32, 'start': 0, 'detector': 'H mean', 'first_alarm': 0, 'alarms': 0, 'false_alarms': 0, 'rekeys': 2, 'flushed': 325, 'misses': 27823, 'vmiss': 10232, 'hits': 70481}
+7 {'k': 64, 'start': 0, 'detector': 'H mean', 'first_alarm': 0, 'alarms': 0, 'false_alarms': 0, 'rekeys': 1, 'flushed': 159, 'misses': 25782, 'vmiss': 8189, 'hits': 72522}
+8 {'k': 0, 'start': 1, 'detector': 'H mean', 'first_alarm': 1, 'alarms': 96, 'false_alarms': 0, 'rekeys': 0, 'flushed': 0, 'misses': 23727, 'vmiss': 6141, 'hits': 74577}
+9 {'k': 1, 'start': 1, 'detector': 'H mean', 'first_alarm': 1, 'alarms': 96, 'false_alarms': 0, 'rekeys': 95, 'flushed': 6399, 'misses': 51965, 'vmiss': 34305, 'hits': 46339}
+10 {'k': 2, 'start': 1, 'detector': 'H mean', 'first_alarm': 1, 'alarms': 96, 'false_alarms': 0, 'rekeys': 47, 'flushed': 6263, 'misses': 52271, 'vmiss': 34305, 'hits': 46033}
+11 {'k': 4, 'start': 1, 'detector': 'H mean', 'first_alarm': 1, 'alarms': 96, 'false_alarms': 0, 'rekeys': 23, 'flushed': 3201, 'misses': 50251, 'vmiss': 32352, 'hits': 48053}
+12 {'k': 8, 'start': 1, 'detector': 'H mean', 'first_alarm': 1, 'alarms': 96, 'false_alarms': 0, 'rekeys': 11, 'flushed': 1632, 'misses': 43062, 'vmiss': 25338, 'hits': 55242}
+13 {'k': 16, 'start': 1, 'detector': 'H mean', 'first_alarm': 1, 'alarms': 96, 'false_alarms': 0, 'rekeys': 5, 'flushed': 793, 'misses': 33549, 'vmiss': 15915, 'hits': 64755}
+14 {'k': 32, 'start': 1, 'detector': 'H mean', 'first_alarm': 1, 'alarms': 96, 'false_alarms': 0, 'rekeys': 2, 'flushed': 325, 'misses': 27823, 'vmiss': 10232, 'hits': 70481}
+15 {'k': 64, 'start': 1, 'detector': 'H mean', 'first_alarm': 1, 'alarms': 96, 'false_alarms': 0, 'rekeys': 1, 'flushed': 159, 'misses': 25782, 'vmiss': 8189, 'hits': 72522}
+16 {'k': 0, 'start': 41, 'detector': 'H mean', 'first_alarm': 0, 'alarms': 0, 'false_alarms': 0, 'rekeys': 0, 'flushed': 0, 'misses': 23727, 'vmiss': 6141, 'hits': 74577}
+17 {'k': 1, 'start': 41, 'detector': 'H mean', 'first_alarm': 0, 'alarms': 0, 'false_alarms': 0, 'rekeys': 95, 'flushed': 6399, 'misses': 51965, 'vmiss': 34305, 'hits': 46339}
+18 {'k': 2, 'start': 41, 'detector': 'H mean', 'first_alarm': 0, 'alarms': 0, 'false_alarms': 0, 'rekeys': 47, 'flushed': 6263, 'misses': 52271, 'vmiss': 34305, 'hits': 46033}
+19 {'k': 4, 'start': 41, 'detector': 'H mean', 'first_alarm': 0, 'alarms': 0, 'false_alarms': 0, 'rekeys': 23, 'flushed': 3201, 'misses': 50251, 'vmiss': 32352, 'hits': 48053}
+20 {'k': 8, 'start': 41, 'detector': 'H mean', 'first_alarm': 0, 'alarms': 0, 'false_alarms': 0, 'rekeys': 11, 'flushed': 1632, 'misses': 43062, 'vmiss': 25338, 'hits': 55242}
+21 {'k': 16, 'start': 41, 'detector': 'H mean', 'first_alarm': 0, 'alarms': 0, 'false_alarms': 0, 'rekeys': 5, 'flushed': 793, 'misses': 33549, 'vmiss': 15915, 'hits': 64755}
+22 {'k': 32, 'start': 41, 'detector': 'H mean', 'first_alarm': 0, 'alarms': 0, 'false_alarms': 0, 'rekeys': 2, 'flushed': 325, 'misses': 27823, 'vmiss': 10232, 'hits': 70481}
+23 {'k': 64, 'start': 41, 'detector': 'H mean', 'first_alarm': 0, 'alarms': 0, 'false_alarms': 0, 'rekeys': 1, 'flushed': 159, 'misses': 25782, 'vmiss': 8189, 'hits': 72522}
+24 {'k': 0, 'start': 81, 'detector': 'H mean', 'first_alarm': 0, 'alarms': 0, 'false_alarms': 0, 'rekeys': 0, 'flushed': 0, 'misses': 23727, 'vmiss': 6141, 'hits': 74577}
+25 {'k': 1, 'start': 81, 'detector': 'H mean', 'first_alarm': 0, 'alarms': 0, 'false_alarms': 0, 'rekeys': 95, 'flushed': 6399, 'misses': 51965, 'vmiss': 34305, 'hits': 46339}
+26 {'k': 2, 'start': 81, 'detector': 'H mean', 'first_alarm': 0, 'alarms': 0, 'false_alarms': 0, 'rekeys': 47, 'flushed': 6263, 'misses': 52271, 'vmiss': 34305, 'hits': 46033}
+27 {'k': 4, 'start': 81, 'detector': 'H mean', 'first_alarm': 0, 'alarms': 0, 'false_alarms': 0, 'rekeys': 23, 'flushed': 3201, 'misses': 50251, 'vmiss': 32352, 'hits': 48053}
+28 {'k': 8, 'start': 81, 'detector': 'H mean', 'first_alarm': 0, 'alarms': 0, 'false_alarms': 0, 'rekeys': 11, 'flushed': 1632, 'misses': 43062, 'vmiss': 25338, 'hits': 55242}
+29 {'k': 16, 'start': 81, 'detector': 'H mean', 'first_alarm': 0, 'alarms': 0, 'false_alarms': 0, 'rekeys': 5, 'flushed': 793, 'misses': 33549, 'vmiss': 15915, 'hits': 64755}
+30 {'k': 32, 'start': 81, 'detector': 'H mean', 'first_alarm': 0, 'alarms': 0, 'false_alarms': 0, 'rekeys': 2, 'flushed': 325, 'misses': 27823, 'vmiss': 10232, 'hits': 70481}
+31 {'k': 64, 'start': 81, 'detector': 'H mean', 'first_alarm': 0, 'alarms': 0, 'false_alarms': 0, 'rekeys': 1, 'flushed': 159, 'misses': 25782, 'vmiss': 8189, 'hits': 72522}
+32 {'k': 0, 'start': 0, 'detector': 'H current round', 'first_alarm': 0, 'alarms': 0, 'false_alarms': 0, 'rekeys': 0, 'flushed': 0, 'misses': 23727, 'vmiss': 6141, 'hits': 74577}
+33 {'k': 1, 'start': 0, 'detector': 'H current round', 'first_alarm': 0, 'alarms': 0, 'false_alarms': 0, 'rekeys': 95, 'flushed': 6399, 'misses': 51965, 'vmiss': 34305, 'hits': 46339}
+34 {'k': 2, 'start': 0, 'detector': 'H current round', 'first_alarm': 0, 'alarms': 0, 'false_alarms': 0, 'rekeys': 47, 'flushed': 6263, 'misses': 52271, 'vmiss': 34305, 'hits': 46033}
+35 {'k': 4, 'start': 0, 'detector': 'H current round', 'first_alarm': 0, 'alarms': 0, 'false_alarms': 0, 'rekeys': 23, 'flushed': 3201, 'misses': 50251, 'vmiss': 32352, 'hits': 48053}
+36 {'k': 8, 'start': 0, 'detector': 'H current round', 'first_alarm': 0, 'alarms': 0, 'false_alarms': 0, 'rekeys': 11, 'flushed': 1632, 'misses': 43062, 'vmiss': 25338, 'hits': 55242}
+37 {'k': 16, 'start': 0, 'detector': 'H current round', 'first_alarm': 0, 'alarms': 0, 'false_alarms': 0, 'rekeys': 5, 'flushed': 793, 'misses': 33549, 'vmiss': 15915, 'hits': 64755}
+38 {'k': 32, 'start': 0, 'detector': 'H current round', 'first_alarm': 0, 'alarms': 0, 'false_alarms': 0, 'rekeys': 2, 'flushed': 325, 'misses': 27823, 'vmiss': 10232, 'hits': 70481}
+39 {'k': 64, 'start': 0, 'detector': 'H current round', 'first_alarm': 0, 'alarms': 0, 'false_alarms': 0, 'rekeys': 1, 'flushed': 159, 'misses': 25782, 'vmiss': 8189, 'hits': 72522}
+40 {'k': 0, 'start': 1, 'detector': 'H current round', 'first_alarm': 1, 'alarms': 96, 'false_alarms': 0, 'rekeys': 0, 'flushed': 0, 'misses': 23727, 'vmiss': 6141, 'hits': 74577}
+41 {'k': 1, 'start': 1, 'detector': 'H current round', 'first_alarm': 1, 'alarms': 96, 'false_alarms': 0, 'rekeys': 95, 'flushed': 6399, 'misses': 51965, 'vmiss': 34305, 'hits': 46339}
+42 {'k': 2, 'start': 1, 'detector': 'H current round', 'first_alarm': 1, 'alarms': 96, 'false_alarms': 0, 'rekeys': 47, 'flushed': 6263, 'misses': 52271, 'vmiss': 34305, 'hits': 46033}
+43 {'k': 4, 'start': 1, 'detector': 'H current round', 'first_alarm': 1, 'alarms': 96, 'false_alarms': 0, 'rekeys': 23, 'flushed': 3201, 'misses': 50251, 'vmiss': 32352, 'hits': 48053}
+44 {'k': 8, 'start': 1, 'detector': 'H current round', 'first_alarm': 1, 'alarms': 96, 'false_alarms': 0, 'rekeys': 11, 'flushed': 1632, 'misses': 43062, 'vmiss': 25338, 'hits': 55242}
+45 {'k': 16, 'start': 1, 'detector': 'H current round', 'first_alarm': 1, 'alarms': 96, 'false_alarms': 0, 'rekeys': 5, 'flushed': 793, 'misses': 33549, 'vmiss': 15915, 'hits': 64755}
+46 {'k': 32, 'start': 1, 'detector': 'H current round', 'first_alarm': 1, 'alarms': 96, 'false_alarms': 0, 'rekeys': 2, 'flushed': 325, 'misses': 27823, 'vmiss': 10232, 'hits': 70481}
+47 {'k': 64, 'start': 1, 'detector': 'H current round', 'first_alarm': 1, 'alarms': 96, 'false_alarms': 0, 'rekeys': 1, 'flushed': 159, 'misses': 25782, 'vmiss': 8189, 'hits': 72522}
+48 {'k': 0, 'start': 41, 'detector': 'H current round', 'first_alarm': 41, 'alarms': 56, 'false_alarms': 0, 'rekeys': 0, 'flushed': 0, 'misses': 23727, 'vmiss': 6141, 'hits': 74577}
+49 {'k': 1, 'start': 41, 'detector': 'H current round', 'first_alarm': 41, 'alarms': 56, 'false_alarms': 0, 'rekeys': 95, 'flushed': 6399, 'misses': 51965, 'vmiss': 34305, 'hits': 46339}
+50 {'k': 2, 'start': 41, 'detector': 'H current round', 'first_alarm': 41, 'alarms': 56, 'false_alarms': 0, 'rekeys': 47, 'flushed': 6263, 'misses': 52271, 'vmiss': 34305, 'hits': 46033}
+51 {'k': 4, 'start': 41, 'detector': 'H current round', 'first_alarm': 41, 'alarms': 56, 'false_alarms': 0, 'rekeys': 23, 'flushed': 3201, 'misses': 50251, 'vmiss': 32352, 'hits': 48053}
+52 {'k': 8, 'start': 41, 'detector': 'H current round', 'first_alarm': 41, 'alarms': 56, 'false_alarms': 0, 'rekeys': 11, 'flushed': 1632, 'misses': 43062, 'vmiss': 25338, 'hits': 55242}
+53 {'k': 16, 'start': 41, 'detector': 'H current round', 'first_alarm': 41, 'alarms': 56, 'false_alarms': 0, 'rekeys': 5, 'flushed': 793, 'misses': 33549, 'vmiss': 15915, 'hits': 64755}
+54 {'k': 32, 'start': 41, 'detector': 'H current round', 'first_alarm': 41, 'alarms': 56, 'false_alarms': 0, 'rekeys': 2, 'flushed': 325, 'misses': 27823, 'vmiss': 10232, 'hits': 70481}
+55 {'k': 64, 'start': 41, 'detector': 'H current round', 'first_alarm': 41, 'alarms': 56, 'false_alarms': 0, 'rekeys': 1, 'flushed': 159, 'misses': 25782, 'vmiss': 8189, 'hits': 72522}
+56 {'k': 0, 'start': 81, 'detector': 'H current round', 'first_alarm': 81, 'alarms': 16, 'false_alarms': 0, 'rekeys': 0, 'flushed': 0, 'misses': 23727, 'vmiss': 6141, 'hits': 74577}
+57 {'k': 1, 'start': 81, 'detector': 'H current round', 'first_alarm': 81, 'alarms': 16, 'false_alarms': 0, 'rekeys': 95, 'flushed': 6399, 'misses': 51965, 'vmiss': 34305, 'hits': 46339}
+58 {'k': 2, 'start': 81, 'detector': 'H current round', 'first_alarm': 81, 'alarms': 16, 'false_alarms': 0, 'rekeys': 47, 'flushed': 6263, 'misses': 52271, 'vmiss': 34305, 'hits': 46033}
+59 {'k': 4, 'start': 81, 'detector': 'H current round', 'first_alarm': 81, 'alarms': 16, 'false_alarms': 0, 'rekeys': 23, 'flushed': 3201, 'misses': 50251, 'vmiss': 32352, 'hits': 48053}
+60 {'k': 8, 'start': 81, 'detector': 'H current round', 'first_alarm': 81, 'alarms': 16, 'false_alarms': 0, 'rekeys': 11, 'flushed': 1632, 'misses': 43062, 'vmiss': 25338, 'hits': 55242}
+61 {'k': 16, 'start': 81, 'detector': 'H current round', 'first_alarm': 81, 'alarms': 16, 'false_alarms': 0, 'rekeys': 5, 'flushed': 793, 'misses': 33549, 'vmiss': 15915, 'hits': 64755}
+62 {'k': 32, 'start': 81, 'detector': 'H current round', 'first_alarm': 81, 'alarms': 16, 'false_alarms': 0, 'rekeys': 2, 'flushed': 325, 'misses': 27823, 'vmiss': 10232, 'hits': 70481}
+63 {'k': 64, 'start': 81, 'detector': 'H current round', 'first_alarm': 81, 'alarms': 16, 'false_alarms': 0, 'rekeys': 1, 'flushed': 159, 'misses': 25782, 'vmiss': 8189, 'hits': 72522}
+gold 6144 tw 4628

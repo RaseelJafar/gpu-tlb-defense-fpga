@@ -1,6 +1,6 @@
 # Architecture
 
-How the hardware is put together, from the smallest block to the full Phase 4b, Phase 5 and Phase 6 designs. For each module's ports and parameters, see [modules/](modules/).
+How the hardware is put together, from the smallest block to the full Phase 4b to Phase 7 designs. For each module's ports and parameters, see [modules/](modules/).
 
 ## 1. Target and clocking
 
@@ -11,7 +11,7 @@ How the hardware is put together, from the smallest block to the full Phase 4b, 
 | Clock | `CLOCK_50`, 50 MHz (20 ns per cycle). Phase 4b adds a PLL for the SDRAM clock |
 | External memory | 64 MB SDRAM, ISSI IS42S16320F, 16-bit (used from Phase 4b) |
 | Tools | Quartus Prime Lite 25.1std (synthesis, fit, timing), Icarus Verilog (simulation) |
-| Inputs and outputs | KEY0 to KEY3, SW0 to SW9, LEDR0 to LEDR9, HEX0 to HEX5; JTAG In-System Sources & Probes in 4b, 5 and 6 |
+| Inputs and outputs | KEY0 to KEY3, SW0 to SW9, LEDR0 to LEDR9, HEX0 to HEX5; JTAG In-System Sources & Probes in 4b, 5, 6 and 7 |
 
 All golden data and test traces are stored in **on-chip ROM** (M10K blocks) loaded with `$readmemh` when the FPGA is configured. That is why memory, not logic, is the limiting resource (Phase 5 uses 92 % of M10K, Phase 6 94 %).
 
@@ -36,10 +36,11 @@ flowchart LR
 | `sdram_ctrl` | `p4b_walk_timing/rtl/sdram_ctrl.v` | 4b | [modules/sdram_ctrl.md](modules/sdram_ctrl.md) |
 | `pt_walker` | `p4b_walk_timing/rtl/pt_walker.v` | 4b | [modules/pt_walker.md](modules/pt_walker.md) |
 | `p5_core` | `p5_detector/rtl/p5_core.v` | 5, 6 | [modules/p5_core.md](modules/p5_core.md) |
+| `live_det` | `p7_live_loop/rtl/live_det.v` | 7 | [modules/p5_core.md](modules/p5_core.md#phase-7-live_det) |
 | Test units | `p6_demo/rtl/p2_unit.v`, `p4b_unit.v`, `p5_unit.v` | 6 | [modules/board-tops.md](modules/board-tops.md#phase-6-one-design-for-three-tests) |
-| Board tops | `top_de1soc.v`, `top_p3.v`, `top_p4.v`, `top_p4b.v`, `top_p5.v`, `top_p6.v` | one per phase | [modules/board-tops.md](modules/board-tops.md) |
+| Board tops | `top_de1soc.v`, `top_p3.v`, `top_p4.v`, `top_p4b.v`, `top_p5.v`, `top_p6.v`, `top_p7.v` | one per phase | [modules/board-tops.md](modules/board-tops.md) |
 
-> Each phase folder holds its own copy of the shared modules so that it compiles on its own. The copies of `keyed_index.v` are byte-identical in Phases 1 to 6, and `sdram_ctrl.v` and `pt_walker.v` in 4b and 6. `tlb_region.v` is identical in 4 and 4b; Phase 3 has the earlier version without FLUSH, and Phase 6 adds one line that keeps the TLB in M10K.
+> Each phase folder holds its own copy of the shared modules so that it compiles on its own. The copies of `keyed_index.v` are byte-identical in Phases 1 to 7, and `sdram_ctrl.v` and `pt_walker.v` in 4b, 6 and 7. `tlb_region.v` is identical in 4 and 4b; Phase 3 has the earlier version without FLUSH, and Phase 6 adds one line that keeps the TLB in M10K (the same file is used in Phase 7).
 
 ## 3. The common pattern: a checker around the block under test
 
@@ -61,7 +62,7 @@ flowchart LR
 - **Counters:** mismatches must be 0; other counters (hits, evictions, cycles) are compared with the golden totals.
 - **Signature:** a rotate-XOR of every output, a fingerprint of the whole run that must match simulation.
 - **Fault switches:** negative controls that must make the counters fail.
-- **Inputs from another clock** (buttons, switches, and JTAG sources in 4b, 5 and 6) pass through a 2-flop synchroniser. Buttons are also debounced (2¹⁹ cycles = 10.5 ms).
+- **Inputs from another clock** (buttons, switches, and JTAG sources in 4b, 5, 6 and 7) pass through a 2-flop synchroniser. Buttons are also debounced (2¹⁹ cycles = 10.5 ms).
 
 ## 4. Phase by phase data paths
 
@@ -122,6 +123,22 @@ flowchart LR
 
 Each phase's datapath became a unit with the same counters and JTAG layout as before; the PLL, buttons, display and LEDs moved into `top_p6`. Only the selected unit receives KEY0, and the display shows that unit's value exactly as its own phase did. To fit the memory, the trace and vector ROM words are packed narrower (same data) and the detector runs 13 of the 42 traces.
 
+### Phase 7: the live loop
+
+```mermaid
+flowchart LR
+    RC["round control<br/>96 rounds × 1,024 accesses"] --> TMR{"round r,<br/>r mod k = 0?"}
+    TMR -- "yes" --> RK["new victim key<br/>+ FlushPID"]
+    RK --> TLB
+    TMR -- "no" --> TLB["keyed_index + tlb_region<br/>+ page walks in SDRAM"]
+    TLB -- "fills per set" --> FR["fill RAM"]
+    FR --> DET["live_det"]
+    DET --> CMP{"misses, score, alarm<br/>= golden ROM?"}
+    CMP --> CNT["counters, HEX,<br/>JTAG 'P7'"]
+```
+
+A round has three steps. At its start, if r is a multiple of k, the victim switches to the next epoch key and its entries are flushed. During the round, the Phase 4b datapath serves 1,024 accesses and a small RAM counts the fills of each of the 256 sets. At its end, `live_det` reads that RAM and scores all rounds so far with the Phase 5 arithmetic, keeping its running sums from round to round. The round's miss count, score and alarm are then compared with the golden ROM. The alarm is reported only; the re-key always follows the timer.
+
 ## 5. Resource use
 
 | Phase | ALMs | Registers | M10K (of 397) | DSP | Pins | Setup slack @ 50 MHz |
@@ -133,5 +150,6 @@ Each phase's datapath became a unit with the same counters and JTAG layout as be
 | 4b | 2,202 (7 %) | 1,976 | 266 | 0 | 106 | +1.20 ns |
 | 5 | 1,924 (6 %) | — | 364 (92 %) | 23 | 67 | +2.13 ns |
 | 6 | 4,448 (14 %) | 4,940 | 374 (94 %) | 23 | 106 | +0.20 ns |
+| 7 | 2,988 (9 %) | 2,804 | 221 (56 %) | 23 | 106 | +1.36 ns |
 
 "—" means the value is not recorded in the phase logs we have. The critical path from Phase 3 on is the TLB update (RAM read → compare 8 ways → choose victim → update LRU → write). Adding FLUSH in Phase 4 lowered Fmax from 64.7 to 52.8 MHz; the merged Phase 6 design still meets timing, with +0.20 ns, and pipelining the 8-way compare is the planned fix if more margin is needed.

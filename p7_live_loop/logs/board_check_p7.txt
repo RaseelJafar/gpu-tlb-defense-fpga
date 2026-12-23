@@ -1,0 +1,65 @@
+cfg  0 (k=0, attack from 0, detector H mean): re-keys 0 alarms 0 false 0 first 0 detect 0 cyc misses 23727 run 1858799 cyc  = model
+cfg  1 (k=1, attack from 0, detector H mean): re-keys 95 alarms 0 false 0 first 0 detect 0 cyc misses 51965 run 3334059 cyc  = model
+cfg  2 (k=2, attack from 0, detector H mean): re-keys 47 alarms 0 false 0 first 0 detect 0 cyc misses 52271 run 3324696 cyc  = model
+cfg  3 (k=4, attack from 0, detector H mean): re-keys 23 alarms 0 false 0 first 0 detect 0 cyc misses 50251 run 3211389 cyc  = model
+cfg  4 (k=8, attack from 0, detector H mean): re-keys 11 alarms 0 false 0 first 0 detect 0 cyc misses 43062 run 2841892 cyc  = model
+cfg  5 (k=16, attack from 0, detector H mean): re-keys 5 alarms 0 false 0 first 0 detect 0 cyc misses 33549 run 2357183 cyc  = model
+cfg  6 (k=32, attack from 0, detector H mean): re-keys 2 alarms 0 false 0 first 0 detect 0 cyc misses 27823 run 2066784 cyc  = model
+cfg  7 (k=64, attack from 0, detector H mean): re-keys 1 alarms 0 false 0 first 0 detect 0 cyc misses 25782 run 1962953 cyc  = model
+cfg  8 (k=0, attack from 1, detector H mean): re-keys 0 alarms 96 false 0 first 1 detect 105 cyc misses 23727 run 1806425 cyc  = model
+cfg  9 (k=1, attack from 1, detector H mean): re-keys 95 alarms 96 false 0 first 1 detect 105 cyc misses 51965 run 3281945 cyc  = model
+cfg 10 (k=2, attack from 1, detector H mean): re-keys 47 alarms 96 false 0 first 1 detect 105 cyc misses 52271 run 3272760 cyc  = model
+cfg 11 (k=4, attack from 1, detector H mean): re-keys 23 alarms 96 false 0 first 1 detect 105 cyc misses 50251 run 3158935 cyc  = model
+cfg 12 (k=8, attack from 1, detector H mean): re-keys 11 alarms 96 false 0 first 1 detect 105 cyc misses 43062 run 2789701 cyc  = model
+cfg 13 (k=16, attack from 1, detector H mean): re-keys 5 alarms 96 false 0 first 1 detect 105 cyc misses 33549 run 2305381 cyc  = model
+cfg 14 (k=32, attack from 1, detector H mean): re-keys 2 alarms 96 false 0 first 1 detect 105 cyc misses 27823 run 2014469 cyc  = model
+cfg 15 (k=64, attack from 1, detector H mean): re-keys 1 alarms 96 false 0 first 1 detect 105 cyc misses 25782 run 1910951 cyc  = model
+cfg 16 (k=0, attack from 41, detector H mean): re-keys 0 alarms 0 false 0 first 0 detect 7633201 cyc misses 23727 run 1858703 cyc  = model
+cfg 17 (k=1, attack from 41, detector H mean): re-keys 95 alarms 0 false 0 first 0 detect 7467320 cyc misses 51965 run 3334146 cyc  = model
+cfg 18 (k=2, attack from 41, detector H mean): re-keys 47 alarms 0 false 0 first 0 detect 7019541 cyc misses 52271 run 3324856 cyc  = model
+cfg 19 (k=4, attack from 41, detector H mean): re-keys 23 alarms 0 false 0 first 0 detect 7489266 cyc misses 50251 run 3211255 cyc  = model
+cfg 20 (k=8, attack from 41, detector H mean): re-keys 11 alarms 0 false 0 first 0 detect 6683146 cyc misses 43062 run 2841750 cyc  = model
+cfg 21 (k=16, attack from 41, detector H mean): re-keys 5 alarms 0 false 0 first 0 detect 7025292 cyc misses 33549 run 2357345 cyc  = model
+cfg 22 (k=32, attack from 41, detector H mean): re-keys 2 alarms 0 false 0 first 0 detect 6908509 cyc misses 27823 run 2066701 cyc  = model
+cfg 23 (k=64, attack from 41, detector H mean): re-keys 1 alarms 0 false 0 first 0 detect 8097000 cyc misses 25782 run 1962990 cyc  = model
+cfg 24 (k=0, attack from 81, detector H mean): re-keys 0 alarms 0 false 0 first 0 detect 6732459 cyc misses 23727 run 1858683 cyc  = model
+cfg 25 (k=1, attack from 81, detector H mean): re-keys 95 alarms 0 false 0 first 0 detect 6254523 cyc misses 51965 run 3334138 cyc  = model
+cfg 26 (k=2, attack from 81, detector H mean): re-keys 47 alarms 0 false 0 first 0 detect 5904819 cyc misses 52271 run 3324826 cyc  = model
+cfg 27 (k=4, attack from 81, detector H mean): re-keys 23 alarms 0 false 0 first 0 detect 6354824 cyc misses 50251 run 3211416 cyc  = model
+cfg 28 (k=8, attack from 81, detector H mean): re-keys 11 alarms 0 false 0 first 0 detect 5246540 cyc misses 43062 run 2841787 cyc  = model
+cfg 29 (k=16, attack from 81, detector H mean): re-keys 5 alarms 0 false 0 first 0 detect 7069441 cyc misses 33549 run 2357140 cyc  = model
+cfg 30 (k=32, attack from 81, detector H mean): re-keys 2 alarms 0 false 0 first 0 detect 6411991 cyc misses 27823 run 2066752 cyc  = model
+cfg 31 (k=64, attack from 81, detector H mean): re-keys 1 alarms 0 false 0 first 0 detect 6637749 cyc misses 25782 run 1962802 cyc  = model
+cfg 32 (k=0, attack from 0, detector H current round): re-keys 0 alarms 0 false 0 first 0 detect 0 cyc misses 23727 run 1855616 cyc  = model
+cfg 33 (k=1, attack from 0, detector H current round): re-keys 95 alarms 0 false 0 first 0 detect 0 cyc misses 51965 run 3331116 cyc  = model
+cfg 34 (k=2, attack from 0, detector H current round): re-keys 47 alarms 0 false 0 first 0 detect 0 cyc misses 52271 run 3321860 cyc  = model
+cfg 35 (k=4, attack from 0, detector H current round): re-keys 23 alarms 0 false 0 first 0 detect 0 cyc misses 50251 run 3207877 cyc  = model
+cfg 36 (k=8, attack from 0, detector H current round): re-keys 11 alarms 0 false 0 first 0 detect 0 cyc misses 43062 run 2838582 cyc  = model
+cfg 37 (k=16, attack from 0, detector H current round): re-keys 5 alarms 0 false 0 first 0 detect 0 cyc misses 33549 run 2354463 cyc  = model
+cfg 38 (k=32, attack from 0, detector H current round): re-keys 2 alarms 0 false 0 first 0 detect 0 cyc misses 27823 run 2063494 cyc  = model
+cfg 39 (k=64, attack from 0, detector H current round): re-keys 1 alarms 0 false 0 first 0 detect 0 cyc misses 25782 run 1959825 cyc  = model
+cfg 40 (k=0, attack from 1, detector H current round): re-keys 0 alarms 96 false 0 first 1 detect 73 cyc misses 23727 run 1803540 cyc  = model
+cfg 41 (k=1, attack from 1, detector H current round): re-keys 95 alarms 96 false 0 first 1 detect 73 cyc misses 51965 run 3279021 cyc  = model
+cfg 42 (k=2, attack from 1, detector H current round): re-keys 47 alarms 96 false 0 first 1 detect 73 cyc misses 52271 run 3270066 cyc  = model
+cfg 43 (k=4, attack from 1, detector H current round): re-keys 23 alarms 96 false 0 first 1 detect 73 cyc misses 50251 run 3155933 cyc  = model
+cfg 44 (k=8, attack from 1, detector H current round): re-keys 11 alarms 96 false 0 first 1 detect 73 cyc misses 43062 run 2786285 cyc  = model
+cfg 45 (k=16, attack from 1, detector H current round): re-keys 5 alarms 96 false 0 first 1 detect 73 cyc misses 33549 run 2302374 cyc  = model
+cfg 46 (k=32, attack from 1, detector H current round): re-keys 2 alarms 96 false 0 first 1 detect 73 cyc misses 27823 run 2011130 cyc  = model
+cfg 47 (k=64, attack from 1, detector H current round): re-keys 1 alarms 96 false 0 first 1 detect 73 cyc misses 25782 run 1907635 cyc  = model
+cfg 48 (k=0, attack from 41, detector H current round): re-keys 0 alarms 56 false 0 first 41 detect 569 cyc misses 23727 run 1855573 cyc  = model
+cfg 49 (k=1, attack from 41, detector H current round): re-keys 95 alarms 56 false 0 first 41 detect 569 cyc misses 51965 run 3330906 cyc  = model
+cfg 50 (k=2, attack from 41, detector H current round): re-keys 47 alarms 56 false 0 first 41 detect 569 cyc misses 52271 run 3321702 cyc  = model
+cfg 51 (k=4, attack from 41, detector H current round): re-keys 23 alarms 56 false 0 first 41 detect 569 cyc misses 50251 run 3207999 cyc  = model
+cfg 52 (k=8, attack from 41, detector H current round): re-keys 11 alarms 56 false 0 first 41 detect 569 cyc misses 43062 run 2838723 cyc  = model
+cfg 53 (k=16, attack from 41, detector H current round): re-keys 5 alarms 56 false 0 first 41 detect 569 cyc misses 33549 run 2354560 cyc  = model
+cfg 54 (k=32, attack from 41, detector H current round): re-keys 2 alarms 56 false 0 first 41 detect 569 cyc misses 27823 run 2063599 cyc  = model
+cfg 55 (k=64, attack from 41, detector H current round): re-keys 1 alarms 56 false 0 first 41 detect 569 cyc misses 25782 run 1959995 cyc  = model
+cfg 56 (k=0, attack from 81, detector H current round): re-keys 0 alarms 16 false 0 first 81 detect 929 cyc misses 23727 run 1855631 cyc  = model
+cfg 57 (k=1, attack from 81, detector H current round): re-keys 95 alarms 16 false 0 first 81 detect 929 cyc misses 51965 run 3331094 cyc  = model
+cfg 58 (k=2, attack from 81, detector H current round): re-keys 47 alarms 16 false 0 first 81 detect 929 cyc misses 52271 run 3321937 cyc  = model
+cfg 59 (k=4, attack from 81, detector H current round): re-keys 23 alarms 16 false 0 first 81 detect 929 cyc misses 50251 run 3207984 cyc  = model
+cfg 60 (k=8, attack from 81, detector H current round): re-keys 11 alarms 16 false 0 first 81 detect 929 cyc misses 43062 run 2838692 cyc  = model
+cfg 61 (k=16, attack from 81, detector H current round): re-keys 5 alarms 16 false 0 first 81 detect 929 cyc misses 33549 run 2354649 cyc  = model
+cfg 62 (k=32, attack from 81, detector H current round): re-keys 2 alarms 16 false 0 first 81 detect 929 cyc misses 27823 run 2063538 cyc  = model
+cfg 63 (k=64, attack from 81, detector H current round): re-keys 1 alarms 16 false 0 first 81 detect 929 cyc misses 25782 run 1959944 cyc  = model
+ALL MATCH
