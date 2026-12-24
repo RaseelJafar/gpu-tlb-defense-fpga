@@ -126,9 +126,9 @@ The cost is higher than in Phase 4b (+10.85 % at k = 16) because the trace is re
 
 **Finding:** the PoC honeypot averages the dark-set fills over all rounds, so an attack that starts late moves the mean too slowly to cross the threshold. Scoring the honeypot on the current round catches it in its first round, with no false alarms. The detector takes about 620 cycles per round on average (3 % of a round) and at most 1,096 cycles (22 µs).
 
-## 8. Comparison across the three levels
+## 8. Comparison across the three vehicles
 
-| | Level 1: PoC (Python) | Level 2: MGPUSim | Level 3: FPGA |
+| | Behavioural model (BEH, Python) | Architectural model (ARCH, MGPUSim) | FPGA prototype (FPGA) |
 |---|---|---|---|
 | Keyed index | modelled | in akita's TLB | 97 LUTs, 319 MHz; 0 errors vs akita |
 | TLB | 256 × 8, strict LRU | faithful region TLB | same, true LRU; 0 mismatches vs akita |

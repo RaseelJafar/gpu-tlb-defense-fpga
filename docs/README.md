@@ -4,7 +4,7 @@ Start with the page that matches what you want to know.
 
 | Page | What it covers |
 |---|---|
-| [background.md](background.md) | The problem and the idea in plain words: TLBs, the Prime+Probe attack, our Detect → Deceive → Prevent defence, the three levels of evidence, and why we used an FPGA |
+| [background.md](background.md) | The problem and the idea in plain words: TLBs, the Prime+Probe attack, our Detect → Deceive → Prevent defence, the three evaluation vehicles (BEH, ARCH, FPGA), and why we used an FPGA |
 | [glossary.md](glossary.md) | Every term and abbreviation used here |
 | [results.md](results.md) | All results, and how they compare with the Python model and the GPU simulator |
 | [verification.md](verification.md) | Why the results can be trusted: golden data, negative controls, signatures, the count of checks |

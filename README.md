@@ -1,6 +1,6 @@
 # GPU TLB side-channel defence on an FPGA (DE1-SoC)
 
-**Level 3 of the project "GPU Malware Detection and Prevention for AI Systems".**
+**The FPGA prototype of the project "GPU Malware Detection and Prevention for AI Systems".**
 This repository takes the defence that the project first built in Python and then in a GPU simulator, and builds it as real hardware on a Terasic DE1-SoC board (Intel Cyclone V FPGA). Every result on the board is checked, item by item, against the simulator's own code.
 
 > **In one sentence:** we put a copy of a GPU's shared TLB on an FPGA, added our keyed set index, live re-keying with a flush, real page walks in DRAM and the fused attack detector, and showed that the hardware gives exactly the same answers as the simulator in **703,432 checks with 0 mismatches**. The last two phases run it all from one design, and then run prevention and live detection together, round by round, on one chip.
@@ -23,23 +23,23 @@ This repository takes the defence that the project first built in Python and the
 
 ## Where this fits in the project
 
-The project studies a **cross-VM Prime+Probe attack on the shared last-level TLB** of a time-sliced virtual GPU (after Jin, Guo and Zhang, NDSS 2026) and proposes a three-part defence: **Detect → Deceive → Prevent**. It is evaluated at three levels, each one closer to real hardware:
+The project studies a **cross-VM Prime+Probe attack on the shared last-level TLB** of a time-sliced virtual GPU (after Jin, Guo and Zhang, NDSS 2026) and proposes a three-part defence: **Detect → Deceive → Prevent**. It is evaluated on three vehicles of increasing fidelity, each one checked against the one before it:
 
 ```mermaid
 flowchart LR
-    L1["Level 1: Proof of concept<br/>Python model of the TLB<br/>(PoC-Graduation-Project)"]
-    L2["Level 2: Architectural simulator<br/>MGPUSim + Akita, Go<br/>(mgpusim, akita)"]
-    L3["Level 3: FPGA<br/>Verilog on the DE1-SoC<br/>(this repository)"]
+    L1["Behavioural model (BEH)<br/>Python model of the TLB<br/>(PoC-Graduation-Project)"]
+    L2["Architectural model (ARCH)<br/>MGPUSim + Akita, Go<br/>(mgpusim, akita)"]
+    L3["FPGA prototype (FPGA)<br/>Verilog on the DE1-SoC<br/>(this repository)"]
     L1 -- "detector, threshold 0.3906" --> L2
     L2 -- "golden data: keys, traces,<br/>TLB outcomes, detector inputs" --> L3
     L1 -- "detector code gives<br/>golden scores" --> L3
 ```
 
-| Level | Repository | What it gives this repository |
+| Vehicle | Repository | What it gives this repository |
 |---|---|---|
-| 1. Proof of concept (Python) | [sarimurad/PoC-Graduation-Project](https://github.com/sarimurad/PoC-Graduation-Project) | The fused detector (`detect/`) and its threshold 0.3906; Phase 5 uses its code to make the golden scores |
-| 2. Architectural simulator (Go) | [sarimurad/akita](https://github.com/sarimurad/akita), [sarimurad/mgpusim](https://github.com/sarimurad/mgpusim) | The keyed set index, the region TLB, re-key and flush. Go tests inside akita export the golden data for Phases 1 to 4b |
-| 3. FPGA (Verilog) | this repository | The same mechanisms as real hardware, with measured timing and cost |
+| Behavioural model, BEH (Python) | [sarimurad/PoC-Graduation-Project](https://github.com/sarimurad/PoC-Graduation-Project) | The fused detector (`detect/`) and its threshold 0.3906; Phase 5 uses its code to make the golden scores |
+| Architectural model, ARCH (MGPUSim + Akita, Go) | [sarimurad/akita](https://github.com/sarimurad/akita), [sarimurad/mgpusim](https://github.com/sarimurad/mgpusim) | The keyed set index, the region TLB, re-key and flush. Go tests inside akita export the golden data for Phases 1 to 4b |
+| FPGA prototype, FPGA (Verilog) | this repository | The same mechanisms as real hardware, with measured timing and cost |
 
 New to the topic? Read [docs/background.md](docs/background.md) first. It explains TLBs, Prime+Probe and our defence in plain words.
 
@@ -207,6 +207,6 @@ Details: [docs/future-work.md](docs/future-work.md).
 
 ## Related repositories and reference
 
-- Level 1, Python proof of concept: [PoC-Graduation-Project](https://github.com/sarimurad/PoC-Graduation-Project)
-- Level 2, architectural simulator: [akita](https://github.com/sarimurad/akita) and [mgpusim](https://github.com/sarimurad/mgpusim). The golden data for Phases 1 to 4b comes from akita branch `phaseTwo` (commit `7f882e0d`); see [docs/golden-data.md](docs/golden-data.md).
+- Behavioural model (BEH), Python: [PoC-Graduation-Project](https://github.com/sarimurad/PoC-Graduation-Project)
+- Architectural model (ARCH), MGPUSim + Akita: [akita](https://github.com/sarimurad/akita) and [mgpusim](https://github.com/sarimurad/mgpusim). The golden data for Phases 1 to 4b comes from akita branch `phaseTwo` (commit `7f882e0d`); see [docs/golden-data.md](docs/golden-data.md).
 - Reference attack: Jin, Guo and Zhang, *Exploiting TLBs in Virtualized GPUs for Cross-VM Side-Channel Attacks*, NDSS 2026.

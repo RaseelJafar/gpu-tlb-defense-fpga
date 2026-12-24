@@ -47,13 +47,15 @@ With the published rows (key 0) anyone can compute the set. With secret rows and
 
 A fixed secret key can still be learned by collecting collisions. So every **k rounds** the hypervisor gives the victim a **new key** and runs **FlushPID** to drop all the victim's entries. Without the flush, old entries would sit in the sets chosen by the old key, waste space, and keep showing the old mapping. The price is that the victim's next accesses miss and need page walks. Smaller k gives stronger protection and more walks.
 
-## 4. The three levels of evidence
+## 4. The three evaluation vehicles
 
-| Level | What it is | What it can and cannot show |
+The same design is evaluated on three vehicles of increasing fidelity. Each one is checked against the one before it.
+
+| Vehicle | What it is | What it can and cannot show |
 |---|---|---|
-| 1. Python PoC | A calibrated software model of the A10 TLB with the full defence | All three pillars end to end; no real hardware timing |
-| 2. MGPUSim / Akita | A cycle-level GPU simulator with a faithful last-level TLB, a translation-level attacker and live re-keying | Architectural behaviour in a real GPU model; page walks are a fixed 100 cycles |
-| 3. FPGA (this repository) | The TLB, keyed index, re-key, flush, page walker and detector as real digital logic | That the mechanisms are buildable, their exact cost in logic and memory, and real timing of flushes, walks and detector decisions |
+| Behavioural model (BEH), Python | A calibrated software model of the A10 TLB with the full defence | All three pillars end to end; no real hardware timing |
+| Architectural model (ARCH), MGPUSim / Akita | A cycle-level GPU simulator with a faithful last-level TLB, a translation-level attacker and live re-keying | Architectural behaviour in a real GPU model; page walks are a fixed 100 cycles |
+| FPGA prototype (FPGA), this repository | The TLB, keyed index, re-key, flush, page walker and detector as real digital logic | That the mechanisms are buildable, their exact cost in logic and memory, and real timing of flushes, walks and detector decisions |
 
 ## 5. Why build it on an FPGA
 

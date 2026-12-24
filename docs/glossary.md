@@ -4,6 +4,7 @@
 |---|---|
 | **ALM** | Adaptive Logic Module, the basic logic cell of Cyclone V. The 5CSEMA5 has 32,070 |
 | **Akita** | The simulation engine under MGPUSim. Our TLB changes live in `akita/mem/vm/tlb` |
+| **BEH / ARCH / FPGA** | The three evaluation vehicles: the behavioural model in Python (BEH, the PoC), the architectural model in MGPUSim and Akita (ARCH), and the FPGA prototype in this repository (FPGA) |
 | **Affine key** | Key rows **plus** an 8-bit offset XORed onto the set. Without the offset (linear key), region 0 always maps to set 0 |
 | **Cross-tenant eviction** | A miss that evicts a valid entry of the *other* tenant. This contention is what Prime+Probe observes |
 | **Dark sets / honeypot** | 8 TLB sets (26, 43, 66, 95, 234, 243, 244, 247) that benign programs are steered away from. Activity there points to an attacker |
@@ -21,7 +22,7 @@
 | **MGPUSim** | Cycle-level GPU simulator (AMD GCN3) used for the architectural evaluation |
 | **Negative control** | A test that must fail, used to show the checker is honest (here: fault switches) |
 | **Page walk** | Reading the page tables to translate an address after a TLB miss |
-| **PoC** | The Python proof of concept, Level 1 |
+| **PoC** | The Python proof of concept (`PoC-Graduation-Project`), which is the behavioural model, BEH |
 | **Prime+Probe** | Side-channel attack: fill a set, let the victim run, check what was evicted |
 | **Published map** | The fixed, public set hash (key 0); row r takes VA bits 20+r, 28+r, 36+r, 44+r |
 | **Q24** | Fixed-point format with 24 fraction bits (value × 2²⁴) |
