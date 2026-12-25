@@ -17,9 +17,9 @@ The DE1-SoC is built around an **Intel Cyclone V SoC** chip, which combines an F
 | Part | What it is | How this project uses it |
 |---|---|---|
 | FPGA, 5CSEMA5F31C6 | 32,070 ALMs (logic cells), 397 M10K memory blocks (about 4 Mbit of on-chip RAM), 87 DSP blocks | Holds every design: the keyed index, the TLB, the page walker, the detector, and the test data in ROM |
-| 50 MHz clock | On-board oscillator | Clocks all designs (1 cycle = 20 ns); a PLL derives the SDRAM clock in Phases 4b, 6 and 7 |
-| 64 MB SDRAM (FPGA side) | ISSI IS42S16320F, 16-bit | Holds the page tables; Phases 4b, 6 and 7 time real page walks in it |
-| USB-Blaster II | JTAG programmer built into the board | Uploads designs, and lets a host PC run tests and read every counter (Phases 4b, 5, 6 and 7) |
+| 50 MHz clock | On-board oscillator | Clocks all designs (1 cycle = 20 ns); a PLL derives the SDRAM clock in Phases 4b, 6, 7 and 8 |
+| 64 MB SDRAM (FPGA side) | ISSI IS42S16320F, 16-bit | Holds the page tables; Phases 4b, 6, 7 and 8 time real page walks in it |
+| USB-Blaster II | JTAG programmer built into the board | Uploads designs, and lets a host PC run tests and read every counter (Phases 4b to 8) |
 | 10 slide switches, 4 push buttons | SW0 to SW9, KEY0 to KEY3 | Start a run, choose a mode, switch fault tests on and off, choose which counter to show |
 | 10 red LEDs, six 7-segment displays | LEDR0 to LEDR9, HEX0 to HEX5 | PASS / FAIL and status; counters shown as 6 hex digits |
 | ARM HPS | Dual-core Cortex-A9 that can run Linux | Not used yet; a possible place to run the detector in software (future work) |
@@ -80,10 +80,11 @@ A `.sof` is lost when the board is switched off. Booting the Phase 6 design from
 | 5 | KEY0 | SW3:0 → HEX5..0 | `002824` (10,276 decisions), LEDR0 on |
 | 6 | KEY1 chooses test 2, 4b or 5, then KEY0 | as in that phase | test 2 `FF0000`, test 4b `000000`, test 5 `000C5C` (3,164 decisions), LEDR0 on |
 | 7 | KEY0 (SW6:4 = k, SW8:7 = scenario, SW9 = honeypot) | SW3:0 → HEX5..0 | round mismatches `000000`, rounds `000060` (96), walk errors `000000`, LEDR0 on |
+| 8 | KEY0 (SW4 = mode, SW7:5 = k, SW8 = attack); upload the build that holds that k | SW3:0 → HEX5..0 | mismatches `000000`, walk errors `000000`; exact k16: rounds `00004B` (75), walks `0028BA` (10,426), LEDR0 on |
 
 Each phase's README and summary has the full table of counter codes and expected values, including the fault switches.
 
-## 7. Scripted runs over JTAG (Phases 4b, 5, 6 and 7)
+## 7. Scripted runs over JTAG (Phases 4b to 8)
 
 `board_run.bat` does everything without touching the board:
 
@@ -93,7 +94,7 @@ Each phase's README and summary has the full table of counter codes and expected
 
 For Phase 5, `python3 tools/parse_board.py logs/board_results.txt` decodes the readout and compares it with `rom/expected.json` and `rom/expected_runs.csv`.
 
-Phase 6 has `run_tests_p6.bat` instead. It does **not** upload: program `output_files/p6_demo.sof` with the Programmer first. It then runs every test through the instances `P2`, `P4B` and `P5` and saves the readout to `logs/board_results_p6.txt`; `python3 tools/parse_board_p6.py logs/board_results_p6.txt` compares every value with akita and the PoC. Phase 7 works the same way with `run_tests_p7.bat` (all 64 switch settings) and `python3 tools/check_board_p7.py logs/board_results_p7.txt`.
+Phase 6 has `run_tests_p6.bat` instead. It does **not** upload: program `output_files/p6_demo.sof` with the Programmer first. It then runs every test through the instances `P2`, `P4B` and `P5` and saves the readout to `logs/board_results_p6.txt`; `python3 tools/parse_board_p6.py logs/board_results_p6.txt` compares every value with akita and the PoC. Phase 7 works the same way with `run_tests_p7.bat` (all 64 switch settings) and `python3 tools/check_board_p7.py logs/board_results_p7.txt`. Phase 8 has one `run_tests_p8.bat` per build (A in `p8_gemm_replay/`, B, C and D in its `build_b/`, `build_c/`, `build_d/`): program that build's `.sof`, run its script, then `python3 tools/check_board_p8.py logs/board_results_p8.txt` from the same folder compares every counter and the whole fill matrix of every run with the model.
 
 Phase 4b also has `tests_all.bat` / `board_tests_all.tcl`, which runs every fault combination for every k (48 cases). It was written but **not run** on the board.
 

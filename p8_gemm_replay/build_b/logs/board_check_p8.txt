@@ -1,0 +1,5 @@
+cfg  7 exact             k=4 atk=None: walks 28072 hits 0 re-keys 18 flushed 152 alarms 0 false 0 run 2421414 cyc walk 1419184 cyc  = model
+cfg 23 exact             k=4 atk=31: walks 28072 hits 0 re-keys 18 flushed 152 alarms 46 false 0 run 2421318 cyc walk 1419338 cyc  = model
+ALL MATCH
+cfg  7 exact             k=4: board matrix == model (76 rounds, 28072 fills)
+MATRICES ALL MATCH

@@ -1,0 +1,118 @@
+diff --git a/samples/liverekey/main.go b/samples/liverekey/main.go
+index 9c56bc0d..0840ecdf 100644
+--- a/samples/liverekey/main.go
++++ b/samples/liverekey/main.go
+@@ -14,6 +14,8 @@
+ package main
+ 
+ import (
++	"bufio"
++	"encoding/binary"
+ 	"encoding/csv"
+ 	"encoding/json"
+ 	"flag"
+@@ -42,8 +44,34 @@ var (
+ 	roundCycles = flag.Int("round-cycles", 177984, "Simulated GPU cycles per measurement round.")
+ 	maxRounds   = flag.Int("max-rounds", 0, "Stop recording after N full rounds; 0 records until simulation ends.")
+ 	seedFlag    = flag.Uint64("seed", 1234, "Seed for deterministic key generation.")
++	repeatFlag  = flag.Int("repeat", 1, "Launch the victim kernel this many times on the same buffers (v2 sweep uses 8).")
++	eventsFlag  = flag.String("events", "", "Phase 8: write every L2 TLB state event (hit, fill, round end, re-key) to this binary file.")
+ )
+ 
++// Phase 8 event record, 20 bytes little-endian:
++// cycle uint64 (GPU cycles, 1 GHz) | kind byte ('H','F','R','K') | pid byte |
++// set uint16 | value uint64 (H/F/L/M: full VA; R: round index, set = 1 if full round; K: key epoch, set = flushed).
++// H = lookup hit, F = fill after walk, L = lookup miss that issued a walk, M = lookup merged into an MSHR entry.
++var evOut *bufio.Writer
++var evFile *os.File
++var evCount = map[byte]uint64{}
++
++func writeEvent(kind byte, cycle uint64, pid uint8, set uint16, value uint64) {
++	if evOut == nil {
++		return
++	}
++	var b [20]byte
++	binary.LittleEndian.PutUint64(b[0:], cycle)
++	b[8] = kind
++	b[9] = pid
++	binary.LittleEndian.PutUint16(b[10:], set)
++	binary.LittleEndian.PutUint64(b[12:], value)
++	evOut.Write(b[:])
++	evCount[kind]++
++}
++
++func cycleOf(now sim.VTimeInSec) uint64 { return uint64(float64(now)*gpuFreqHz + 0.5) }
++
+ // gpuFreqHz is the R9 Nano GPU clock (r9nanobuilder.go).
+ const gpuFreqHz = 1e9
+ 
+@@ -96,6 +124,7 @@ type recorder struct {
+ 	prevFills     []uint64
+ 	rows          []roundRow
+ 	capped        bool
++	lastCycle     uint64
+ }
+ 
+ func main() {
+@@ -114,12 +143,23 @@ func main() {
+ 	if !*idleFlag {
+ 		victim := matrixmultiplication.NewBenchmark(r.Driver())
+ 		victim.X, victim.Y, victim.Z = uint32(*xFlag), uint32(*yFlag), uint32(*zFlag)
++		victim.Repeat = *repeatFlag
+ 		victim.SelectGPU([]int{1})
+ 		r.AddBenchmarkWithoutSettingGPUsToUse(victim)
+ 	}
+ 
+ 	rec := &recorder{l2: l2, period: float64(*roundCycles) / gpuFreqHz}
+ 	l2.RoundHook = rec.hook
++	if *eventsFlag != "" {
++		var err error
++		evFile, err = os.Create(*eventsFlag)
++		check(err)
++		evOut = bufio.NewWriterSize(evFile, 1<<20)
++		l2.EventHook = func(kind byte, now sim.VTimeInSec, pid vm.PID, vAddr uint64, setID int) {
++			rec.lastCycle = cycleOf(now)
++			writeEvent(kind, rec.lastCycle, uint8(pid), uint16(setID), vAddr)
++		}
++	}
+ 
+ 	// r.Run() ends with atexit.Exit(0) and never returns. The idle control
+ 	// goes through the same path, so its rows come from a real run.
+@@ -127,6 +167,13 @@ func main() {
+ 		rec.finish()
+ 		writeOutputs(*outFlag, rec, float64(r.Platform().Engine.CurrentTime()))
+ 	})
++	if evOut != nil {
++		atexit.Register(func() {
++			evOut.Flush()
++			evFile.Close()
++			fmt.Printf(">>> events H=%d F=%d L=%d M=%d R=%d K=%d\n", evCount['H'], evCount['F'], evCount['L'], evCount['M'], evCount['R'], evCount['K'])
++		})
++	}
+ 	r.Run()
+ }
+ 
+@@ -135,6 +182,7 @@ func (rec *recorder) hook(now sim.VTimeInSec) {
+ 	if !rec.started {
+ 		rec.t0, rec.started = float64(now), true
+ 	}
++	rec.lastCycle = cycleOf(now)
+ 	for float64(now)-rec.t0 >= float64(rec.fullRounds+1)*rec.period {
+ 		if *maxRounds > 0 && rec.fullRounds >= *maxRounds {
+ 			rec.capped = true
+@@ -215,6 +263,15 @@ func (rec *recorder) closeRow(full bool) {
+ 	}
+ 
+ 	rec.rows = append(rec.rows, row)
++	// Phase 8 markers: end of this row, then the re-key it triggered (if any).
++	fl := uint16(0)
++	if full {
++		fl = 1
++	}
++	writeEvent('R', rec.lastCycle, uint8(rec.victimPID), fl, uint64(len(rec.rows)))
++	if row.flushed > 0 || (full && rec.haveVictim && *rekeyEvery > 0 && rec.activeRounds%*rekeyEvery == 0) {
++		writeEvent('K', rec.lastCycle, uint8(rec.victimPID), uint16(row.flushed), rec.keyEpoch)
++	}
+ }
+ 
+ // splitmix derives the key for epoch e from the seed. It never returns 0,

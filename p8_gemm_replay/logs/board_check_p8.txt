@@ -1,0 +1,41 @@
+cfg  1 exact             k=0 atk=None: walks 2104 hits 0 re-keys 0 flushed 0 alarms 0 false 0 run 829495 cyc walk 106340 cyc  = model
+cfg  9 exact             k=8 atk=None: walks 18738 hits 0 re-keys 9 flushed 89 alarms 0 false 0 run 1851438 cyc walk 947342 cyc  = model
+cfg 11 exact             k=16 atk=None: walks 10426 hits 0 re-keys 4 flushed 40 alarms 0 false 0 run 1336649 cyc walk 527087 cyc  = model
+cfg 13 exact             k=32 atk=None: walks 6266 hits 0 re-keys 2 flushed 20 alarms 0 false 0 run 1082606 cyc walk 316918 cyc  = model
+cfg 15 exact             k=64 atk=None: walks 4185 hits 0 re-keys 1 flushed 10 alarms 0 false 0 run 956054 cyc walk 211570 cyc  = model
+cfg  0 what-if           k=0 atk=None: walks 2104 hits 3171 re-keys 0 flushed 0 alarms 0 false 0 run 861141 cyc walk 106276 cyc  = model
+cfg  2 what-if           k=1 atk=None: walks 5139 hits 136 re-keys 73 flushed 411 alarms 0 false 0 run 1052021 cyc walk 259859 cyc  = model
+cfg  4 what-if           k=2 atk=None: walks 4348 hits 927 re-keys 36 flushed 249 alarms 0 false 0 run 993174 cyc walk 219805 cyc  = model
+cfg  6 what-if           k=4 atk=None: walks 3736 hits 1539 re-keys 18 flushed 153 alarms 0 false 0 run 953154 cyc walk 188812 cyc  = model
+cfg  8 what-if           k=8 atk=None: walks 3138 hits 2137 re-keys 9 flushed 89 alarms 0 false 0 run 918301 cyc walk 158610 cyc  = model
+cfg 10 what-if           k=16 atk=None: walks 2634 hits 2641 re-keys 4 flushed 40 alarms 0 false 0 run 890193 cyc walk 133122 cyc  = model
+cfg 12 what-if           k=32 atk=None: walks 2369 hits 2906 re-keys 2 flushed 20 alarms 0 false 0 run 875694 cyc walk 119801 cyc  = model
+cfg 14 what-if           k=64 atk=None: walks 2237 hits 3038 re-keys 1 flushed 10 alarms 0 false 0 run 868478 cyc walk 113099 cyc  = model
+cfg 17 exact             k=0 atk=31: walks 2104 hits 0 re-keys 0 flushed 0 alarms 45 false 0 run 829213 cyc walk 106308 cyc  = model
+cfg 25 exact             k=8 atk=31: walks 18738 hits 0 re-keys 9 flushed 89 alarms 46 false 0 run 1851351 cyc walk 947355 cyc  = model
+cfg 27 exact             k=16 atk=31: walks 10426 hits 0 re-keys 4 flushed 40 alarms 45 false 0 run 1336519 cyc walk 527132 cyc  = model
+cfg 29 exact             k=32 atk=31: walks 6266 hits 0 re-keys 2 flushed 20 alarms 45 false 0 run 1082443 cyc walk 316880 cyc  = model
+cfg 31 exact             k=64 atk=31: walks 4185 hits 0 re-keys 1 flushed 10 alarms 45 false 0 run 955848 cyc walk 211614 cyc  = model
+cfg 16 what-if           k=0 atk=31: walks 2104 hits 3171 re-keys 0 flushed 0 alarms 45 false 0 run 861005 cyc walk 106390 cyc  = model
+cfg 18 what-if           k=1 atk=31: walks 5139 hits 136 re-keys 73 flushed 411 alarms 45 false 0 run 1051760 cyc walk 259748 cyc  = model
+cfg 20 what-if           k=2 atk=31: walks 4348 hits 927 re-keys 36 flushed 249 alarms 45 false 0 run 992978 cyc walk 219834 cyc  = model
+cfg 22 what-if           k=4 atk=31: walks 3736 hits 1539 re-keys 18 flushed 153 alarms 45 false 0 run 953001 cyc walk 188909 cyc  = model
+cfg 24 what-if           k=8 atk=31: walks 3138 hits 2137 re-keys 9 flushed 89 alarms 45 false 0 run 917986 cyc walk 158545 cyc  = model
+cfg 26 what-if           k=16 atk=31: walks 2634 hits 2641 re-keys 4 flushed 40 alarms 45 false 0 run 889896 cyc walk 133075 cyc  = model
+cfg 28 what-if           k=32 atk=31: walks 2369 hits 2906 re-keys 2 flushed 20 alarms 45 false 0 run 875472 cyc walk 119829 cyc  = model
+cfg 30 what-if           k=64 atk=31: walks 2237 hits 3038 re-keys 1 flushed 10 alarms 45 false 0 run 868165 cyc walk 113036 cyc  = model
+ALL MATCH
+cfg  0 what-if           k=0: board matrix == model (75 rounds, 2104 fills)
+cfg  1 exact             k=0: board matrix == model (75 rounds, 2104 fills)
+cfg  2 what-if           k=1: board matrix == model (75 rounds, 5139 fills)
+cfg  4 what-if           k=2: board matrix == model (75 rounds, 4348 fills)
+cfg  6 what-if           k=4: board matrix == model (75 rounds, 3736 fills)
+cfg  8 what-if           k=8: board matrix == model (75 rounds, 3138 fills)
+cfg  9 exact             k=8: board matrix == model (76 rounds, 18738 fills)
+cfg 10 what-if           k=16: board matrix == model (75 rounds, 2634 fills)
+cfg 11 exact             k=16: board matrix == model (75 rounds, 10426 fills)
+cfg 12 what-if           k=32: board matrix == model (75 rounds, 2369 fills)
+cfg 13 exact             k=32: board matrix == model (75 rounds, 6266 fills)
+cfg 14 what-if           k=64: board matrix == model (75 rounds, 2237 fills)
+cfg 15 exact             k=64: board matrix == model (75 rounds, 4185 fills)
+MATRICES ALL MATCH

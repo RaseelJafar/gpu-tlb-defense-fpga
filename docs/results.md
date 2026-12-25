@@ -15,6 +15,7 @@ Every number on this page was counted by the FPGA and read from the board (HEX d
 | 5 | 10,276 decisions, 0 score and 0 alarm differences | [PHASE5_SUMMARY.md](../p5_detector/PHASE5_SUMMARY.md) |
 | 6 | Tests 2, 4b and 5 in one design: every value equals akita and the PoC | [PHASE6_SUMMARY.md](../p6_demo/PHASE6_SUMMARY.md) |
 | 7 | Live loop, 64 settings × 96 rounds: 0 mismatches, 0 false alarms; k = 16 costs +26.9 % | [PHASE7_SUMMARY.md](../p7_live_loop/PHASE7_SUMMARY.md) |
+| 8 | MGPUSim's GEMM replayed for 8 values of k: 32 settings, 399,086 events, 0 mismatches; every fill matrix equals MGPUSim's | [PHASE8_SUMMARY.md](../p8_gemm_replay/PHASE8_SUMMARY.md) |
 
 ## 2. Cost of the keyed index (Phase 2)
 
@@ -126,18 +127,38 @@ The cost is higher than in Phase 4b (+10.85 % at k = 16) because the trace is re
 
 **Finding:** the PoC honeypot averages the dark-set fills over all rounds, so an attack that starts late moves the mean too slowly to cross the threshold. Scoring the honeypot on the current round catches it in its first round, with no false alarms. The detector takes about 620 cycles per round on average (3 % of a round) and at most 1,096 cycles (22 µs).
 
-## 8. Comparison across the three vehicles
+## 8. MGPUSim's GEMM replayed on the board (Phase 8)
+
+MGPUSim ran a 1024³ GEMM once for each k and recorded every event that changed its last-level TLB. The board replays each recording in GPU time (1 FPGA cycle = 20 GPU cycles) through its own keyed index, TLB and SDRAM page walks. In exact mode every hit, set and flush must equal akita's and the per-round, per-set fill matrix must equal MGPUSim's. The 8 recordings are spread over four builds; all 32 settings were run on the board, with 0 mismatches and 0 walk errors, and every board fill matrix equals the model's.
+
+| k | Rounds | Page walks | Re-keys | Flushed | FPGA run time | vs static | MGPUSim time change |
+|---|---|---|---|---|---|---|---|
+| off | 75 | 2,104 | 0 | 0 | 16.6 ms | — | — |
+| 64 | 75 | 4,185 | 1 | 10 | 19.1 ms | +15.2 % | +0.05 % |
+| 32 | 75 | 6,266 | 2 | 20 | 21.7 ms | +30.5 % | +0.80 % |
+| 16 | 75 | 10,426 | 4 | 40 | 26.7 ms | +61.1 % | +1.06 % |
+| 8 | 76 | 18,738 | 9 | 89 | 37.0 ms | +123 % | +1.41 % |
+| 4 | 76 | 28,072 | 18 | 152 | 48.4 ms | +192 % | +2.30 % |
+| 2 | 76 | 36,188 | 37 | 250 | 58.5 ms | +252 % | +2.28 % |
+| 1 | 79 | 50,009 | 77 | 427 | 76.2 ms | +359 % | +6.18 % |
+
+- **Who pays is the same on both vehicles:** walks, re-keys, flushed entries and the set of every fill are identical to MGPUSim for every k.
+- **What it costs in time is not:** on the board every walk stops the replay for about 1 µs of real SDRAM, while a GPU hides most walk latency behind thousands of threads and MGPUSim charges about 100 ns. The FPGA slowdown is an upper bound for the board's memory, not a GPU prediction.
+- **Attack from round 31:** alarm in round 31 for every k, 0 false alarms. The detector takes at most 911 cycles (18 µs) per round.
+- **What-if mode** (the static recording, with the board re-keying every k rounds by itself) equals MGPUSim with k off, but gives only a lower bound on walks with k on: at k = 16, 2,634 walks against the real 10,426. After a flush MGPUSim has many requests to one page in flight, each starting its own walk, which a single replayed stream cannot recreate. This is why all eight values of k were recorded and replayed exactly.
+
+## 9. Comparison across the three vehicles
 
 | | Behavioural model (BEH, Python) | Architectural model (ARCH, MGPUSim) | FPGA prototype (FPGA) |
 |---|---|---|---|
 | Keyed index | modelled | in akita's TLB | 97 LUTs, 319 MHz; 0 errors vs akita |
 | TLB | 256 × 8, strict LRU | faithful region TLB | same, true LRU; 0 mismatches vs akita |
 | Page walk | — | fixed 100 cycles (assumed) | **50 cycles measured** on SDRAM |
-| Re-key cost at k = 16 | ≈ 6 % overhead (modelled, knee at R = 16) | +396 % walks, +1.07 % simulated time | +14.5 % walks, +10.85 % run time (back-to-back trace) |
+| Re-key cost at k = 16 | ≈ 6 % overhead (modelled, knee at R = 16) | GEMM: +396 % walks, +1.06 % simulated time | Synthetic trace: +14.5 % walks, +10.85 % run time. MGPUSim's GEMM (Phase 8): the same +396 % walks, +61.1 % board run time |
 | Detector | AUC ≈ 0.93, TPR 0.85 at FPR 0.05 | AUC 1.000, alarm at round 1, 0/38 false alarms | 0 differences from the PoC on 10,276 decisions; 7.3 µs per decision |
 
-**Why the slowdowns differ:** the FPGA trace runs translations back to back. A real GPU computes between translations, so the same extra walks are a smaller share of total time. The FPGA number is an upper bound. Replaying a timed GEMM trace from MGPUSim on the board would make the two directly comparable; it is listed in [future-work.md](future-work.md).
+**Why the slowdowns differ:** Phase 8 replays MGPUSim's own GEMM on the board, and the walks, flushes and sets come out identical, so the two vehicles agree on who pays. The time cost differs because the board stalls on every walk (1 µs of SDRAM), while a GPU computes between translations and hides most walk latency. The FPGA number is an upper bound.
 
-## 9. Resource use
+## 10. Resource use
 
 See [architecture.md § 5](architecture.md#5-resource-use).

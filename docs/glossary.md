@@ -9,6 +9,7 @@
 | **Cross-tenant eviction** | A miss that evicts a valid entry of the *other* tenant. This contention is what Prime+Probe observes |
 | **Dark sets / honeypot** | 8 TLB sets (26, 43, 66, 95, 234, 243, 244, 247) that benign programs are steered away from. Activity there points to an attacker |
 | **DE1-SoC** | Terasic development board with an Intel Cyclone V SoC FPGA |
+| **Fill matrix** | Victim fills per round and per set (rounds × 256). MGPUSim writes it as `k*_matrix.csv`; Phases 7 and 8 count it on the board |
 | **Epoch** | The period between two re-keys. Epoch e uses key `keyedMap(splitmix(1234, e))`; epoch 0 is the published map |
 | **FlushPID** | Drop every TLB entry of one tenant (process id) |
 | **Fused score** | 0.15·A + 0.20·B + 0.35·C + 0.30·H; alarm at ≥ 0.3906 |
@@ -27,7 +28,8 @@
 | **Published map** | The fixed, public set hash (key 0); row r takes VA bits 20+r, 28+r, 36+r, 44+r |
 | **Q24** | Fixed-point format with 24 fraction bits (value × 2²⁴) |
 | **Region TLB** | A TLB whose ways each hold a 1 MB region with 16 sub-entries for its 64 KB pages |
-| **Round** | One time slice. In Phases 4 and 4b, 1,024 trace accesses |
+| **Replay (Phase 8)** | Playing back MGPUSim's recorded TLB events on the board, in GPU time. *Exact* replays MGPUSim's run for that k; *what-if* replays the static run and lets the board re-key |
+| **Round** | One time slice. In Phases 4 and 4b, 1,024 trace accesses; in Phase 8, 177,984 GPU cycles of the GEMM |
 | **`.sof` / `.jic`** | Quartus bitstreams: `.sof` loads over JTAG and is lost at power-off; `.jic` programs the flash |
 | **Sub-fill** | A miss where the region is already resident and only the 64 KB sub-entry is filled; nothing is evicted |
 | **Signature** | A rotate-XOR of every output of a run, a fingerprint used to compare runs |

@@ -1,0 +1,60 @@
+diff --git a/mem/vm/tlb/tlb.go b/mem/vm/tlb/tlb.go
+index 700dfbac..c5b09115 100644
+--- a/mem/vm/tlb/tlb.go
++++ b/mem/vm/tlb/tlb.go
+@@ -58,6 +58,12 @@ type TLB struct {
+ 	// re-keying harness uses it to run probe rounds on simulated time while
+ 	// the TLB is active, without keeping the engine alive on its own.
+ 	RoundHook func(now sim.VTimeInSec)
++
++	// EventHook, when set, is called on every change of TLB state caused by a
++	// request: 'H' = lookup hit (way made most recent), 'F' = fill after a page
++	// walk (sub-entry fill or region install). Used to export the exact event
++	// stream for the FPGA replay (Phase 8); it does not change behaviour.
++	EventHook func(kind byte, now sim.VTimeInSec, pid vm.PID, vAddr uint64, setID int)
+ }
+ 
+ // Reset sets all the entries int he TLB to be invalid
+@@ -139,7 +145,11 @@ func (tlb *TLB) lookup(now sim.VTimeInSec) bool {
+ 
+ 	mshrEntry := tlb.mshr.Query(req.PID, req.VAddr)
+ 	if mshrEntry != nil {
+-		return tlb.processTLBMSHRHit(now, mshrEntry, req)
++		ok := tlb.processTLBMSHRHit(now, mshrEntry, req)
++		if ok && tlb.EventHook != nil {
++			tlb.EventHook('M', now, req.PID, req.VAddr, tlb.setIDFor(req.PID, req.VAddr))
++		}
++		return ok
+ 	}
+ 
+ 	setID := tlb.setIDFor(req.PID, req.VAddr)
+@@ -164,6 +174,9 @@ func (tlb *TLB) handleTranslationHit(
+ 	}
+ 
+ 	tlb.visit(setID, wayID)
++	if tlb.EventHook != nil {
++		tlb.EventHook('H', now, req.PID, req.VAddr, setID)
++	}
+ 	tlb.topPort.Retrieve(now)
+ 
+ 	tracing.TraceReqReceive(req, tlb)
+@@ -251,6 +264,9 @@ func (tlb *TLB) fetchBottom(now sim.VTimeInSec, req *vm.TranslationReq) bool {
+ 	}
+ 
+ 	tlb.countWalk(req.PID)
++	if tlb.EventHook != nil {
++		tlb.EventHook('L', now, req.PID, req.VAddr, tlb.setIDFor(req.PID, req.VAddr))
++	}
+ 
+ 	mshrEntry := tlb.mshr.Add(req.PID, req.VAddr)
+ 	mshrEntry.Requests = append(mshrEntry.Requests, req)
+@@ -317,6 +333,9 @@ func (tlb *TLB) parseBottom(now sim.VTimeInSec) bool {
+ 	}
+ 	set.Update(wayID, page)
+ 	set.Visit(wayID)
++	if tlb.EventHook != nil {
++		tlb.EventHook('F', now, page.PID, page.VAddr, setID)
++	}
+ 
+ 	mshrEntry := tlb.mshr.GetEntry(rsp.Page.PID, rsp.Page.VAddr)
+ 	tlb.respondingMSHREntry = mshrEntry

@@ -9,12 +9,18 @@
 
 | Level | VA bits | Entries used | Points to |
 |---|---|---|---|
-| L0 | VA[46:38] | 1 (index 448) | the L1 table |
+| L0 | VA[46:38] | 1 (index `L0IDX`: 448, or 0 for the Phase 8 GEMM) | the L1 table |
 | L1 | VA[37:29] | 8 | 8 L2 tables |
 | L2 | VA[28:20] | 512 per table | one L3 table per 1 MB region |
 | L3 | VA[19:16] | 16 per table | leaf for each 64 KB page |
 
 Each entry is 32 bits (2 SDRAM words): `{valid, level tag[5:0], next base or leaf[24:0]}`.
+
+## Parameters
+
+| Parameter | Default | Meaning |
+|---|---|---|
+| `L0IDX` | 448 | VA[46:38] of the mapped space, the one L0 entry that is written. Added in Phase 8, whose GEMM addresses have VA[46:38] = 0; in Phases 4b, 6 and 7 the value 448 is fixed in the code |
 
 ## Ports
 

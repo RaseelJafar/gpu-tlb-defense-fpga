@@ -1,0 +1,2 @@
+RESULT cfg=1 mism=0 rounds=75 walks=2104 hits=0 rekeys=0 flushed=0 alarms=0 falarms=0 first=0 react=0 cycles=829568 werr=0 dmax=875 wcyc=106413 nev=2179 sig=2031890100 pass=1 viol=0
+RESULT cfg=11 mism=0 rounds=75 walks=10426 hits=0 rekeys=4 flushed=40 alarms=0 falarms=0 first=0 react=0 cycles=1336644 werr=0 dmax=875 wcyc=527082 nev=10505 sig=2844636445 pass=1 viol=0

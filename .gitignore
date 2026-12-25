@@ -28,3 +28,9 @@ modelsim.ini
 *.vvp
 a.out
 __pycache__/
+
+# Phase 8: files written by the simulation and the checkers
+sim_matrix_*.csv
+p8_gemm_replay/**/board_matrix_*.csv
+p8_gemm_replay/**/board_rounds_*.json
+p8_gemm_replay/**/board_results_p8_parsed.txt

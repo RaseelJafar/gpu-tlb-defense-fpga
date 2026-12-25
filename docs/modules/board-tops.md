@@ -12,6 +12,7 @@ Each phase has one top-level module that connects the block under test to the bo
 | `top_p5` | 5 | — (parameters live in `p5_core`) | — |
 | `top_p6` | 6 | `DB_BITS` = 19, `NAME_BITS` = 27 (name shown for about 2 s), `INIT_WAIT` = 10000 | 39 SDRAM pins (`DRAM_*`) |
 | `top_p7` | 7 | `NA` = 32768, `NR` = 96 rounds, `NE` = 32, `DB_BITS`, `INIT_WAIT` | 39 SDRAM pins (`DRAM_*`) |
+| `top_p8` | 8 | `NEV` = event ROM depth (set per build in the `.qsf`), `NPG` = 2048 pages, `DB_BITS` = 19, `INIT_WAIT`, `ATK_START` = 31 | 39 SDRAM pins (`DRAM_*`) |
 
 **Common board ports:** `CLOCK_50`, `KEY[3:0]` (active low), `SW[9:0]`, `LEDR[9:0]`, `HEX0` … `HEX5` (active low segments).
 
@@ -32,22 +33,23 @@ Each phase has one top-level module that connects the block under test to the bo
 
 Switches are sampled when KEY0 is pressed. Each phase README and summary lists every counter code and the value to expect.
 
-## JTAG readout (Phases 4b, 5, 6 and 7)
+## JTAG readout (Phases 4b to 8)
 
-`top_p4b`, `top_p5`, `top_p7` and the Phase 6 design include an Intel In-System Sources & Probes block (`altsource_probe`). A host Tcl script (`board_tests.tcl`, run by `board_run.bat`) sets the sources like switches, presses start, waits and reads all counters, so no number is typed by hand.
+`top_p4b`, `top_p5`, `top_p7`, `top_p8` and the Phase 6 design include an Intel In-System Sources & Probes block (`altsource_probe`). A host Tcl script (`board_tests.tcl`, run by `board_run.bat`) sets the sources like switches, presses start, waits and reads all counters, so no number is typed by hand.
 
 | Instance | Probe bits | Source bits | Layout |
 |---|---|---|---|
 | `P4B` | 400 | 9 | 16 × 24-bit counters [383:0], run count [391:384], done 392, pass 393, fail 394, pt_ok 395, sd_init_done 396, mode [399:397]. Sources: [0] remote, [1] start, [2] clear, [5:3] k, [6] no flush, [7] bad leaf, [8] late capture |
 | `P2` (Phase 6) | 100 | 4 | errors [15:0], checked [31:16], signature [47:32], cycles [79:48], first bad key [87:80], run count [95:88], done 96, pass 97, fail 98. Sources: [0] remote, [1] start, [2] fault, [3] clear |
 | `P7` (Phase 7) | 433 | 8 | 16 × 24-bit counters [383:0] in SW3:0 order, run count [391:384], done 392, pass 393, fail 394, cfg [400:395], signature [432:401]. Sources: [0] remote, [1] start, [7:2] cfg |
+| `P8` (Phase 8) | 489 | 21 | 15 × 24-bit counters [359:0] in SW3:0 order, run count [367:360], done 368, pass 369, fail 370, cfg [376:371], signature [408:377], read data [488:409]. Sources: [0] remote, [1] start, [7:2] cfg, [20:8] read address: with bit 12 low, one 80-bit row of the fill matrix (8 sets × 10 bits); with bit 12 high, the record and flushed count of one round |
 | `P5` | 469 | 14 | 14 × 24-bit counters [335:0], cycles [367:336], signature [399:368], run record [452:400], done 453, pass 454, fail 455, busy 456, faults [459:457], last alarm 460, run count [468:461]. Sources: [0] remote, [1] start, [10:3] run index, [13:11] {period19, hpoff, nomean}. Phase 6 adds source [14] = SW4 alarm rule (15 source bits) |
 
 All JTAG sources go through a 2-flop synchroniser before the 50 MHz logic uses them (see [../bugs-and-lessons.md](../bugs-and-lessons.md) for why).
 
 In Phase 6, `P4B` has the Phase 4b layout and `P5` the Phase 5 layout, so the same decoding applies.
 
-Because `altsource_probe` is an Intel IP, `top_p4b`, `top_p5`, `top_p6` and `top_p7` compile only in Quartus. The Icarus testbenches drive the core directly (`tb_p4b.v`, `tb_p6.v` and `tb_p7.v` use `-DSIM`; `tb_p5.v` instantiates `p5_core`).
+Because `altsource_probe` is an Intel IP, `top_p4b`, `top_p5`, `top_p6`, `top_p7` and `top_p8` compile only in Quartus. The Icarus testbenches drive the core directly (`tb_p4b.v`, `tb_p6.v`, `tb_p7.v` and `tb_p8.v` use `-DSIM`; `tb_p5.v` instantiates `p5_core`).
 
 ## Phase 6: one design for three tests
 
@@ -85,3 +87,19 @@ All inputs, including the JTAG sources of the three instances, pass a 2-flop syn
 | LEDR0 / LEDR9 | PASS / FAIL; LEDR3 alarm, LEDR4 re-key + flush, LEDR6 attack active, LEDR7 heartbeat |
 
 SW9..SW4 form the setting number `cfg` (0 to 63) used by the JTAG script.
+
+## Phase 8: MGPUSim's GEMM, replayed
+
+`top_p8` plays MGPUSim's recorded last-level TLB events (hit, fill, round end, re-key) from the event ROM in GPU time through the Phase 7 datapath: keyed index, region TLB, page walks in SDRAM, the fill matrix and `live_det`. Each event is checked against the recording as it is replayed. The same RTL is compiled into four builds that differ only in their ROMs and `NEV`.
+
+| Control | Job |
+|---|---|
+| KEY0 | Start a replay (switches latched here) |
+| KEY1 | Clear |
+| SW4 | Mode: 0 what-if (static stream, the board re-keys every k rounds), 1 exact (MGPUSim's run for that k) |
+| SW7:5 | k: 000 off, 001 k1, 010 k2, 011 k4, 100 k8, 101 k16, 110 k32, 111 k64 |
+| SW8 | Attacker footprint from round 31 |
+| SW3:0 | Counter shown on HEX5..HEX0 (listed in [p8_gemm_replay/README.md](../../p8_gemm_replay/README.md#controls)) |
+| LEDR0 / LEDR9 | PASS / FAIL (LEDR9 also when the selected stream is not in this build); LEDR3 alarm, LEDR4 re-key + flush, LEDR8 what-if with re-key |
+
+SW9..SW4 form the setting number `cfg` used by the JTAG script; SW9 stays at 0.

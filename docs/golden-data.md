@@ -59,6 +59,16 @@ python3 tools/pack_p7.py          # writes rom/gold7.hex, rom/tw7.hex, rom/expec
 
 Both were run: the TLB model equals akita for every k, and `rom/` comes out byte-identical.
 
+## Phase 8: from MGPUSim's own run
+
+Phase 8 records MGPUSim itself. Two patches add a read-only recorder to the last-level TLB (`p8_gemm_replay/tools/akita_eventhook.patch` for akita, `p8_gemm_replay/tools/mgpusim_liverekey_events.patch` for MGPUSim). It writes every hit, fill, round end and re-key with its GPU cycle; the defence code is unchanged. The epoch keys come from `tools/export_keys_p8_test.go` (saved as `vectors/epoch_keys.csv`).
+
+1. Apply both patches and run the 1024³ GEMM once for each k (off, 1, 2, 4, 8, 16, 32, 64). Each run writes an event file and its `k*_matrix.csv`.
+2. `python3 tools/pack_p8.py` packs the events into `rom/` and runs the bit-exact replay model, which writes `golden/` and `rom/expected8.json`. The model's matrix equals MGPUSim's for all 8 runs.
+3. Builds B, C and D get the k4, k1 and k2 streams in their own `rom/` and `golden/`.
+
+The event files are not part of this repository, so step 2 needs a new MGPUSim run. The packed ROMs and golden data of all four builds are included.
+
 ## File formats
 
 Each `vectors/` and `rom/` folder has a README with the bit layout of every `.hex` word.

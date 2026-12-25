@@ -1,0 +1,34 @@
+{
+ "3": {
+  "walks": 50009,
+  "hits": 0,
+  "flushed": 427,
+  "rekeys": 77,
+  "alarms": 0,
+  "false_alarms": 0,
+  "first_alarm": 0,
+  "sig": 2967744038,
+  "mism": 0,
+  "rounds": 79,
+  "cfg": 3,
+  "stream": "exact",
+  "k": 1,
+  "attack_from": null
+ },
+ "19": {
+  "walks": 50009,
+  "hits": 0,
+  "flushed": 427,
+  "rekeys": 77,
+  "alarms": 49,
+  "false_alarms": 0,
+  "first_alarm": 31,
+  "sig": 1727298373,
+  "mism": 0,
+  "rounds": 79,
+  "cfg": 19,
+  "stream": "exact",
+  "k": 1,
+  "attack_from": 31
+ }
+}

@@ -14,6 +14,7 @@ Expected values are never typed by hand. They come from running the **simulator'
 | 5 | PoC `detect/` layers and `detect/fusion.py` (`tools/make_golden.py`) | round prefix → score and alarm |
 | 6 | the same akita and PoC data as Phases 2, 4b and 5, repacked (`tools/pack_p6_4b.py` checks every word against the original; `tools/pack_p6_p5.py`) | as in those phases |
 | 7 | a bit-exact TLB model equal to akita (`tools/check_tlbmodel.py`) plus the Phase 5 detector model (`tools/loopmodel.py`, `tools/pack_p7.py`) | round → misses, score and alarm, for 64 settings |
+| 8 | MGPUSim's own run: a read-only recorder in akita and MGPUSim (`tools/*.patch`) writes every last-level TLB event; `tools/pack_p8.py` packs it and runs the bit-exact replay model, whose matrices equal MGPUSim's `k*_matrix.csv` | event → hit, set and flush count; round × set → fills, for every k |
 
 How to regenerate each set: [golden-data.md](golden-data.md).
 
@@ -40,7 +41,7 @@ sequenceDiagram
 2. **Pack** to `.hex` with the phase's `tools/*.py`.
 3. **Simulate** with Icarus. The testbench presses the buttons like a person and reads the counters. Must give 0 mismatches before anything goes to the board.
 4. **Compile** with Quartus. Every pin location in the fitter's `.pin` report is checked against the DE1-SoC manual (0 differences in every phase). Timing must be met at all corners.
-5. **Run on the board** and read the counters (HEX displays, or JTAG in 4b, 5, 6 and 7).
+5. **Run on the board** and read the counters (HEX displays, or JTAG in 4b, 5, 6, 7 and 8).
 6. **Compare** with the golden totals and the simulation; write the phase summary.
 
 ## 3. Negative controls (fault switches)
@@ -56,6 +57,7 @@ A checker that always says "0 errors" proves nothing. Every board phase from 2 t
 | 5 | SW7: no mean removal / SW8: honeypot off / SW9: period 19, and all 7 combinations | e.g. 2,326 / 5,642 / 2,746 score mismatches; all match the model |
 | 6 | The faults of tests 2, 4b and 5 in the merged design; test 5 with SW4 up and down (16 settings) | 2,450 errors (test 2); 289 mismatches, 9,776 walk errors (test 4b); e.g. 684 / 1,700 / 808 score mismatches (test 5); all match the model |
 | 7 | No fault switch: the switches choose k, the scenario and the honeypot window. Its datapath is the one checked with faults in Phases 4b and 6, and every round is compared with the model | 0 round mismatches in all 64 settings; the benign runs give 0 alarms and the mean honeypot misses the late attacks, as the model predicts |
+| 8 | No fault switch. Every event is checked as it is replayed, and the what-if mode acts as a control: with k on it must, and does, differ from MGPUSim by the walks the model predicts (2,634 instead of 10,426 at k = 16) | 0 mismatches in all 32 settings; every board fill matrix equals the model's; what-if walks equal the model for every k |
 
 After each fault run, a normal run must return to 0, showing nothing was left in a broken state.
 
@@ -75,9 +77,10 @@ Besides counting mismatches, each design keeps a running signature (rotate-XOR o
 | Phase 5 (board) | 10,276 decisions |
 | Phase 6 (board, one design) | 9,496 vectors + 196,608 accesses (6 values of k) + 3,164 decisions = 209,268 |
 | Phase 7 (board, live loop) | 64 settings × 96 rounds = 6,144 rounds, each checked for misses, score and alarm |
-| **Total** | **703,432, 0 mismatches** |
+| Phase 8 (board, MGPUSim's GEMM) | 32 settings, 399,086 replayed events, each checked for hit, set and flush count; plus every fill matrix, cell by cell |
+| **Total** | **1,102,518, 0 mismatches** |
 
-Phase 1's 9,496 checks ran in simulation; all the others ran on the board. Phase 6 repeats the checks of Phases 2, 4b and 5 in the merged design, so they are counted again: it is a different bitstream with packed ROMs. Fault runs and the second alarm rule of Phase 6 are not counted. In Phase 7 the 64 settings are the experiment itself (every k, scenario and honeypot window), so each round of each setting is counted once.
+Phase 1's 9,496 checks ran in simulation; all the others ran on the board. Phase 6 repeats the checks of Phases 2, 4b and 5 in the merged design, so they are counted again: it is a different bitstream with packed ROMs. Fault runs and the second alarm rule of Phase 6 are not counted. In Phase 7 the 64 settings are the experiment itself (every k, scenario and honeypot window), so each round of each setting is counted once. In Phase 8 each replayed event is counted once; the fill-matrix cells, compared as well, are not added to the total.
 
 ## 6. Lessons that became rules
 
