@@ -1,6 +1,6 @@
 # Architecture
 
-How the hardware is put together, from the smallest block to the full Phase 4b to Phase 9 designs. For each module's ports and parameters, see [modules/](modules/).
+How the hardware is put together, from the smallest block to the full Phase 4b to Phase 10 designs. For each module's ports and parameters, see [modules/](modules/).
 
 ## 1. Target and clocking
 
@@ -11,7 +11,7 @@ How the hardware is put together, from the smallest block to the full Phase 4b t
 | Clock | `CLOCK_50`, 50 MHz (20 ns per cycle). Phase 4b adds a PLL for the SDRAM clock |
 | External memory | 64 MB SDRAM, ISSI IS42S16320F, 16-bit (used from Phase 4b) |
 | Tools | Quartus Prime Lite 25.1std (synthesis, fit, timing), Icarus Verilog (simulation) |
-| Inputs and outputs | KEY0 to KEY3, SW0 to SW9, LEDR0 to LEDR9, HEX0 to HEX5; JTAG In-System Sources & Probes in 4b to 9 |
+| Inputs and outputs | KEY0 to KEY3, SW0 to SW9, LEDR0 to LEDR9, HEX0 to HEX5; JTAG In-System Sources & Probes in 4b to 10 |
 
 All golden data and test traces are stored in **on-chip ROM** (M10K blocks) loaded with `$readmemh` when the FPGA is configured. That is why memory, not logic, is the limiting resource (Phase 5 uses 92 % of M10K, Phase 6 94 %).
 
@@ -38,9 +38,9 @@ flowchart LR
 | `p5_core` | `p5_detector/rtl/p5_core.v` | 5, 6 | [modules/p5_core.md](modules/p5_core.md) |
 | `live_det` | `p7_live_loop/rtl/live_det.v` | 7, 8, 9 | [modules/p5_core.md](modules/p5_core.md#phase-7-live_det) |
 | Test units | `p6_demo/rtl/p2_unit.v`, `p4b_unit.v`, `p5_unit.v` | 6 | [modules/board-tops.md](modules/board-tops.md#phase-6-one-design-for-three-tests) |
-| Board tops | `top_de1soc.v`, `top_p3.v`, `top_p4.v`, `top_p4b.v`, `top_p5.v`, `top_p6.v`, `top_p7.v`, `top_p8.v`, `top_p9.v` | one per phase | [modules/board-tops.md](modules/board-tops.md) |
+| Board tops | `top_de1soc.v`, `top_p3.v`, `top_p4.v`, `top_p4b.v`, `top_p5.v`, `top_p6.v`, `top_p7.v`, `top_p8.v`, `top_p9.v`, `top_p10.v` | one per phase | [modules/board-tops.md](modules/board-tops.md) |
 
-> Each phase folder holds its own copy of the shared modules so that it compiles on its own. The copies of `keyed_index.v` are byte-identical in Phases 1 to 9, `sdram_ctrl.v` in 4b and 6 to 9, and `pt_walker.v` in 4b, 6 and 7 (Phase 8 adds the parameter `L0IDX`, the top-level page-table index of the mapped space, and Phase 9 uses the Phase 8 file). `tlb_region.v` is identical in 4 and 4b; Phase 3 has the earlier version without FLUSH, and Phase 6 adds one line that keeps the TLB in M10K (the same file is used in Phases 7 and 8; Phase 9 adds the attacker's probe and prime operations).
+> Each phase folder holds its own copy of the shared modules so that it compiles on its own. The copies of `keyed_index.v` are byte-identical in Phases 1 to 9, `sdram_ctrl.v` in 4b and 6 to 9, and `pt_walker.v` in 4b, 6 and 7 (Phase 8 adds the parameter `L0IDX`, the top-level page-table index of the mapped space, and Phase 9 uses the Phase 8 file). `tlb_region.v` is identical in 4 and 4b; Phase 3 has the earlier version without FLUSH, and Phase 6 adds one line that keeps the TLB in M10K (the same file is used in Phases 7 and 8; Phase 9 adds the attacker's probe and prime operations, and Phase 10 the `evict_pid` output).
 
 ## 3. The common pattern: a checker around the block under test
 
@@ -62,7 +62,7 @@ flowchart LR
 - **Counters:** mismatches must be 0; other counters (hits, evictions, cycles) are compared with the golden totals.
 - **Signature:** a rotate-XOR of every output, a fingerprint of the whole run that must match simulation.
 - **Fault switches:** negative controls that must make the counters fail.
-- **Inputs from another clock** (buttons, switches, and JTAG sources in 4b to 9) pass through a 2-flop synchroniser. Buttons are also debounced (2¹⁹ cycles = 10.5 ms).
+- **Inputs from another clock** (buttons, switches, and JTAG sources in 4b to 10) pass through a 2-flop synchroniser. Buttons are also debounced (2¹⁹ cycles = 10.5 ms).
 
 ## 4. Phase by phase data paths
 
@@ -172,6 +172,21 @@ flowchart LR
 
 `top_p9` adds an attacker unit to the Phase 8 replay. It shares the TLB port through a request type: an ordinary access, a probe (read-only: no insert, no LRU change) or a prime (install the region if it is missing and make it most recent), as akita's `tlb_probe.go` does. Before the first event and after every round the unit primes all 2,048 attacker regions; at every round end it probes them and writes the count for each set into the probe matrix RAM. The victim's fills evict attacker entries in the TLB itself, so the cross-tenant evictions are real. The attacker's own cycles are not added to the run time.
 
+### Phase 10: the decoy
+
+```mermaid
+flowchart LR
+    VR["victim fingerprint ROM<br/>500 × 256 counts"] --> LOOP
+    DR["decoy stream ROM<br/>(the PoC's draws)"] --> DU["decoy unit"] --> LOOP
+    RG["region tables<br/>attacker, victim, decoy"] --> LOOP
+    LOOP["TLB-operation loop<br/>prime, install, probe"] --> TLB["tlb_region<br/>(evict_pid)"]
+    TLB -- "attacker regions gone" --> PM["probe RAM<br/>fingerprint × set × 4 bits"]
+    TLB -- "who was evicted" --> CNT["counters, HEX,<br/>JTAG 'P10'"]
+    PM --> CNT
+```
+
+`top_p10` drives one loop of TLB operations per fingerprint: clear, prime the attacker's 2,048 regions, install the victim's `c[s]` regions in each set, let the decoy unit install its `d[s]` regions, then probe. `tlb_region` reports which tenant lost each evicted way (`evict_pid`), so the chip counts the decoy's cost to the victim. There is no page walk and no re-key in this phase: all three tenants use the published map, and the SDRAM is idle.
+
 ## 5. Resource use
 
 | Phase | ALMs | Registers | M10K (of 397) | DSP | Pins | Setup slack @ 50 MHz |
@@ -191,5 +206,6 @@ flowchart LR
 | 9a | 3,375 (11 %) | — | 388 (98 %) | 23 | 106 | +2.06 ns |
 | 9b (k16) | 3,336 (10 %) | — | 372 (94 %) | 23 | 106 | +1.57 ns |
 | 9c (k8) | 3,327 (10 %) | — | 376 (95 %) | 23 | 106 | +0.38 ns |
+| 10 | 1,631 (5 %) | — | 292 (74 %) | — | 106 | +1.67 ns |
 
 "—" means the value is not recorded in the phase logs we have. The critical path from Phase 3 on is the TLB update (RAM read → compare 8 ways → choose victim → update LRU → write). Adding FLUSH in Phase 4 lowered Fmax from 64.7 to 52.8 MHz; the merged Phase 6 design still meets timing, with +0.20 ns, and pipelining the 8-way compare is the planned fix if more margin is needed.

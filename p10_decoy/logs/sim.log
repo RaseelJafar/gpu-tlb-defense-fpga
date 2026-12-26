@@ -1,0 +1,9 @@
+RESULT cfg=0 mism=0 obs=500 ptot=166699 vins=166699 dins=0 vevd=0 aevv=166699 aevd=0 cycles=9500799 dcyc=0 sig=3302677317 pass=1
+RESULT cfg=1 mism=0 obs=480 ptot=178371 vins=160067 dins=18680 vevd=376 aevv=160067 aevd=18304 cycles=9275014 dcyc=154103 sig=88189532 pass=1
+RESULT cfg=2 mism=0 obs=480 ptot=190419 vins=160067 dins=31400 vevd=1048 aevv=160067 aevd=30352 cycles=9325744 dcyc=204833 sig=1453958118 pass=1
+RESULT cfg=3 mism=0 obs=480 ptot=213395 vins=160067 dins=57689 vevd=4361 aevv=160067 aevd=53328 cycles=9430612 dcyc=309701 sig=3586082252 pass=1
+RESULT cfg=4 mism=0 obs=480 ptot=245091 vins=160067 dins=108250 vevd=23226 aevv=160067 aevd=85024 cycles=9633210 dcyc=512299 sig=792167501 pass=1
+RESULT cfg=5 mism=0 obs=480 ptot=178210 vins=160067 dins=18512 vevd=369 aevv=160067 aevd=18143 cycles=9274345 dcyc=153434 sig=4043815134 pass=1
+RESULT cfg=6 mism=0 obs=480 ptot=190603 vins=160067 dins=31561 vevd=1025 aevv=160067 aevd=30536 cycles=9326592 dcyc=205681 sig=4194607488 pass=1
+RESULT cfg=7 mism=0 obs=480 ptot=213933 vins=160067 dins=58297 vevd=4431 aevv=160067 aevd=53866 cycles=9433428 dcyc=312517 sig=3389002831 pass=1
+RESULT cfg=8 mism=0 obs=480 ptot=244950 vins=160067 dins=108350 vevd=23467 aevv=160067 aevd=84883 cycles=9633394 dcyc=512483 sig=2809206327 pass=1

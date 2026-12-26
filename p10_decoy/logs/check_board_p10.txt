@@ -1,0 +1,10 @@
+cfg 0 clean                OK   fingerprints 500 probe 166699 decoy entries 0 victim evicted by decoy 0 decoy cycles 0 run cycles 9500799 | matrix == model
+cfg 1 strength 0.25 draw A OK   fingerprints 480 probe 178371 decoy entries 18680 victim evicted by decoy 376 decoy cycles 154103 run cycles 9275014 | matrix == model
+cfg 2 strength 0.5 draw A  OK   fingerprints 480 probe 190419 decoy entries 31400 victim evicted by decoy 1048 decoy cycles 204833 run cycles 9325744 | matrix == model
+cfg 3 strength 1.0 draw A  OK   fingerprints 480 probe 213395 decoy entries 57689 victim evicted by decoy 4361 decoy cycles 309701 run cycles 9430612 | matrix == model
+cfg 4 strength 2.0 draw A  OK   fingerprints 480 probe 245091 decoy entries 108250 victim evicted by decoy 23226 decoy cycles 512299 run cycles 9633210 | matrix == model
+cfg 5 strength 0.25 draw B OK   fingerprints 480 probe 178210 decoy entries 18512 victim evicted by decoy 369 decoy cycles 153434 run cycles 9274345 | matrix == model
+cfg 6 strength 0.5 draw B  OK   fingerprints 480 probe 190603 decoy entries 31561 victim evicted by decoy 1025 decoy cycles 205681 run cycles 9326592 | matrix == model
+cfg 7 strength 1.0 draw B  OK   fingerprints 480 probe 213933 decoy entries 58297 victim evicted by decoy 4431 decoy cycles 312517 run cycles 9433428 | matrix == model
+cfg 8 strength 2.0 draw B  OK   fingerprints 480 probe 244950 decoy entries 108350 victim evicted by decoy 23467 decoy cycles 512483 run cycles 9633394 | matrix == model
+ALL MATCH

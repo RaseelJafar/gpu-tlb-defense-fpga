@@ -42,6 +42,7 @@ Each access has exactly one outcome:
 | `busy` | out | 1 | Operation in progress |
 | `done` | out | 1 | Pulse: the outcome outputs are valid |
 | `hit`, `subfill`, `evict_valid`, `evict_cross` | out | 1 each | Outcome of the access |
+| `evict_pid` | out | 2 | *(Phase 10)* Tenant of the evicted way, valid with `evict_valid` |
 | `flushed` | out | 12 | Ways dropped by the last flush, valid with `done` *(Phases 4, 4b)* |
 
 No parameters; sizes are fixed by local parameters (`NW = 8`, `WAYW = 46`, `ORDW = 24`).

@@ -36,3 +36,5 @@ p8_gemm_replay/**/board_rounds_*.json
 p8_gemm_replay/**/board_results_p8_parsed.txt
 sim_probe_*.csv
 p9*/sim.log
+p10_decoy/sim.log
+p10_decoy/golden/poc_sets.npz

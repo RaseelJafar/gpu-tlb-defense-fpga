@@ -1,6 +1,6 @@
 # Future work and limitations
 
-Phases 0 to 9 are complete and confirmed on the board. This page lists what could come next and the limits of the current results.
+Phases 0 to 10 are complete and confirmed on the board. This page lists what could come next and the limits of the current results.
 
 ## Possible next steps
 
@@ -10,6 +10,8 @@ Phases 0 to 9 are complete and confirmed on the board. This page lists what coul
 | Boot from flash | Store the Phase 6 design in the board's EPCQ flash (`.sof` → `.jic`), with the MSEL switches set for flash boot, and check that it starts on power-up | A standalone demo that runs without a host PC |
 | Honeypot window | Decide between the PoC mean over all rounds and the current-round honeypot | In Phase 7 the PoC mean never detects an attack that starts at round 41 or 81; the current-round window catches it in its first round with no false alarms |
 | Adaptive attacker on chip | Let the Phase 9 attacker rebuild its eviction sets after each re-key, or use a timing-based probe | Phase 9's attacker keeps its sets on the published key, as in MGPUSim |
+| Decoy on the alarm | Trigger the Phase 10 decoy from the live detector of Phase 7 and combine it with re-keying | Detect, deceive and prevent in one loop on the chip; today the decoy is applied to every deceived fingerprint |
+| Subtractive decoy | Model the PoC's negative injections, for example by evicting victim entries on purpose | An add-only decoy is easier to detect at low strength (audit AUC 0.891 against the PoC's 0.805) |
 | k = 4 and k = 2 with the attacker | Record MGPUSim's live re-key probe runs at k = 4 and 2 and add them as two more Phase 9 builds | Completes the recoverable-share curve on the board (each recording takes about 6 hours) |
 | Alarm-driven re-key | Add an option to re-key on an alarm as well as on the timer | Phase 7 re-keys on a fixed timer only; the alarm is reported |
 | Compute model in the replay | Let Phase 8 overlap page walks with the recorded compute gaps instead of stalling on every walk, as a GPU does | Brings the board's time cost closer to a GPU's; today it is an upper bound (+61.1 % against MGPUSim's +1.06 % at k = 16) |

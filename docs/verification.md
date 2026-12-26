@@ -16,6 +16,7 @@ Expected values are never typed by hand. They come from running the **simulator'
 | 7 | a bit-exact TLB model equal to akita (`tools/check_tlbmodel.py`) plus the Phase 5 detector model (`tools/loopmodel.py`, `tools/pack_p7.py`) | round → misses, score and alarm, for 64 settings |
 | 8 | MGPUSim's own run: a read-only recorder in akita and MGPUSim (`tools/*.patch`) writes every last-level TLB event; `tools/pack_p8.py` packs it and runs the bit-exact replay model, whose matrices equal MGPUSim's `k*_matrix.csv` | event → hit, set and flush count; round × set → fills, for every k |
 | 9 | MGPUSim's live re-key probe runs: the Phase 8 recordings plus the attacker's eviction sets (`tools/pack_p9.py`), and a bit-exact model with the attacker (`tools/p9loop.py`); MGPUSim's own probe and fill matrices are kept in `mgpusim_ref/` | event → hit (and set and flush count for 9b, 9c); round × set → victim fills and attacker evictions, against the model and MGPUSim |
+| 10 | The public PoC: its fingerprints (`deceive/websites.py`) and decoy draws (`deceive/deception.py`), packed with a bit-exact TLB model by `tools/pack_p10.py`; rebuilt byte for byte from the PoC repository | fingerprint → 256-set probe row; 6 totals and the signature per setting |
 
 How to regenerate each set: [golden-data.md](golden-data.md).
 
@@ -60,6 +61,7 @@ A checker that always says "0 errors" proves nothing. Every board phase from 2 t
 | 7 | No fault switch: the switches choose k, the scenario and the honeypot window. Its datapath is the one checked with faults in Phases 4b and 6, and every round is compared with the model | 0 round mismatches in all 64 settings; the benign runs give 0 alarms and the mean honeypot misses the late attacks, as the model predicts |
 | 8 | No fault switch. Every event is checked as it is replayed, and the what-if mode acts as a control: with k on it must, and does, differ from MGPUSim by the walks the model predicts (2,634 instead of 10,426 at k = 16) | 0 mismatches in all 32 settings; every board fill matrix equals the model's; what-if walks equal the model for every k |
 | 9 | No fault switch. The victim view acts as a control for the attacker view: the same run must give 0 alarms watching the victim and an alarm in every round watching the attacker | 0 mismatches in all 12 settings; probe and fill matrices identical to MGPUSim's; 0 alarms (victim view) and 79 to 81 alarms from round 1 (attacker view), as the model predicts |
+| 10 | No fault switch. The no-decoy setting is the control: it must give the PoC's clean accuracy (0.928) and 0 decoy entries, while the decoy settings must change the probe rows exactly as the model predicts | 0 mismatches in all 9 settings; all 4,340 probe rows equal the model; the PoC's models score the board's matrices within 0.02 of the PoC (audit AUC within 0.09) |
 
 After each fault run, a normal run must return to 0, showing nothing was left in a broken state.
 
@@ -81,7 +83,8 @@ Besides counting mismatches, each design keeps a running signature (rotate-XOR o
 | Phase 7 (board, live loop) | 64 settings × 96 rounds = 6,144 rounds, each checked for misses, score and alarm |
 | Phase 8 (board, MGPUSim's GEMM) | 32 settings, 399,086 replayed events, each checked for hit, set and flush count; plus every fill matrix, cell by cell |
 | Phase 9 (board, attacker on the chip) | 12 settings, 612,288 replayed events (9a: 8 × 51,446; 9b: 2 × 49,443; 9c: 2 × 50,917); plus every fill and probe matrix, cell by cell, against the model and MGPUSim |
-| **Total** | **1,714,806, 0 mismatches** |
+| Phase 10 (board, decoy) | 9 settings, 4,340 fingerprints, each checked as one 256-set probe row |
+| **Total** | **1,719,146, 0 mismatches** |
 
 Phase 1's 9,496 checks ran in simulation; all the others ran on the board. Phase 6 repeats the checks of Phases 2, 4b and 5 in the merged design, so they are counted again: it is a different bitstream with packed ROMs. Fault runs and the second alarm rule of Phase 6 are not counted. In Phase 7 the 64 settings are the experiment itself (every k, scenario and honeypot window), so each round of each setting is counted once. In Phases 8 and 9 each replayed event is counted once; the matrix cells, compared as well, are not added to the total.
 

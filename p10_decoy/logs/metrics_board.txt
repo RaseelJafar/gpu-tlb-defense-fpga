@@ -1,0 +1,5 @@
+clean (cfg 0): attacker accuracy 0.928   (PoC 0.928, chance 0.04)
+strength 0.25: attacker accuracy 0.846   redirected to decoy 0.054   audit AUC 0.891
+strength  0.5: attacker accuracy 0.648   redirected to decoy 0.219   audit AUC 0.940
+strength  1.0: attacker accuracy 0.252   redirected to decoy 0.642   audit AUC 0.993
+strength  2.0: attacker accuracy 0.092   redirected to decoy 0.758   audit AUC 1.000

@@ -29,8 +29,8 @@ The attack depends on one thing: **the attacker knows which addresses map to whi
 | Pillar | Idea | Where it is on the FPGA |
 |---|---|---|
 | **Detect** | Score each round with four layers and fuse them: A provenance, B macro anomaly (IsolationForest), C time-slice rhythm (a DFT at the slice frequency), H honeypot "dark" sets that no benign program touches. Alarm if the fused score ≥ 0.3906 | Phase 5 (C, H and fusion on chip; A and B from host data) |
-| **Deceive** | After an alarm, feed the attacker a decoy footprint | Not on the FPGA (Python PoC only) |
-| **Prevent** | Replace the published set hash with a **keyed** one, and change the key every k rounds (**re-key**), flushing the victim's old entries | Phases 1 to 4b |
+| **Deceive** | After an alarm, feed the attacker a decoy footprint | Phase 10 (the PoC's decoy as real TLB entries) |
+| **Prevent** | Replace the published set hash with a **keyed** one, and change the key every k rounds (**re-key**), flushing the victim's old entries | Phases 1 to 4b, and live with the detector and real workloads in Phases 7 to 9 |
 
 ### The keyed set index
 

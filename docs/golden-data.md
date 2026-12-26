@@ -81,6 +81,18 @@ python3 tools/pack_p9.py --out ../p9b_attacker_k16 k16=<k16 .ev>  # 9b (9c: k8=.
 
 It reads the epoch keys from `../vectors/epoch_keys.csv` (copy it from `p8_gemm_replay/vectors/`). The recordings are not part of this repository; MGPUSim's own probe and fill matrices for each k are, in `mgpusim_ref/`, so the board can be compared with MGPUSim without them.
 
+## Phase 10: from the PoC (Python)
+
+Phase 10 needs only the public PoC. `tools/pack_p10.py` takes its 25-site fingerprints and the decoy draws of `demo_phase5.py`, in the PoC's random order, and runs the bit-exact TLB model of every observation:
+
+```sh
+git clone https://github.com/sarimurad/PoC-Graduation-Project
+cd p10_decoy
+python3 tools/pack_p10.py <PoC folder with config.py> --out .   # writes rom/ and golden/
+```
+
+This was run: every file in `rom/` and `golden/` comes out byte-identical. It reads key 0 from `vectors/epoch_keys.csv`.
+
 ## File formats
 
 Each `vectors/` and `rom/` folder has a README with the bit layout of every `.hex` word.

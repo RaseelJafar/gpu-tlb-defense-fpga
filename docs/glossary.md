@@ -7,6 +7,8 @@
 | **BEH / ARCH / FPGA** | The three evaluation vehicles: the behavioural model in Python (BEH, the PoC), the architectural model in MGPUSim and Akita (ARCH), and the FPGA prototype in this repository (FPGA) |
 | **Affine key** | Key rows **plus** an 8-bit offset XORed onto the set. Without the offset (linear key), region 0 always maps to set 0 |
 | **Cross-tenant eviction** | A miss that evicts a valid entry of the *other* tenant. This contention is what Prime+Probe observes |
+| **Decoy** | Hypervisor-owned TLB entries (Phase 10, pid 3) installed after an alarm so that the attacker's fingerprint looks like another website, the decoy site |
+| **Audit AUC** | How well the PoC's discriminator separates deceived fingerprints from real ones of the decoy site: 0.5 = indistinguishable, 1 = always spotted |
 | **Dark sets / honeypot** | 8 TLB sets (26, 43, 66, 95, 234, 243, 244, 247) that benign programs are steered away from. Activity there points to an attacker |
 | **DE1-SoC** | Terasic development board with an Intel Cyclone V SoC FPGA |
 | **Fill matrix** | Victim fills per round and per set (rounds × 256). MGPUSim writes it as `k*_matrix.csv`; Phases 7 and 8 count it on the board |
