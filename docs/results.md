@@ -16,6 +16,7 @@ Every number on this page was counted by the FPGA and read from the board (HEX d
 | 6 | Tests 2, 4b and 5 in one design: every value equals akita and the PoC | [PHASE6_SUMMARY.md](../p6_demo/PHASE6_SUMMARY.md) |
 | 7 | Live loop, 64 settings × 96 rounds: 0 mismatches, 0 false alarms; k = 16 costs +26.9 % | [PHASE7_SUMMARY.md](../p7_live_loop/PHASE7_SUMMARY.md) |
 | 8 | MGPUSim's GEMM replayed for 8 values of k: 32 settings, 399,086 events, 0 mismatches; every fill matrix equals MGPUSim's | [PHASE8_SUMMARY.md](../p8_gemm_replay/PHASE8_SUMMARY.md) |
+| 9 | MGPUSim's Prime+Probe attacker on the chip, 6 values of k: probe and fill matrices identical to MGPUSim's; recoverable share 0.82 at k = 64 to 0.056 at k = 1, as in MGPUSim | [PHASE9_SUMMARY.md](../p9a_attacker_replay/PHASE9_SUMMARY.md) |
 
 ## 2. Cost of the keyed index (Phase 2)
 
@@ -147,7 +148,24 @@ MGPUSim ran a 1024³ GEMM once for each k and recorded every event that changed 
 - **Attack from round 31:** alarm in round 31 for every k, 0 false alarms. The detector takes at most 911 cycles (18 µs) per round.
 - **What-if mode** (the static recording, with the board re-keying every k rounds by itself) equals MGPUSim with k off, but gives only a lower bound on walks with k on: at k = 16, 2,634 walks against the real 10,426. After a flush MGPUSim has many requests to one page in flight, each starting its own walk, which a single replayed stream cannot recreate. This is why all eight values of k were recorded and replayed exactly.
 
-## 9. Comparison across the three vehicles
+## 9. The attacker's view on the board (Phase 9)
+
+Phase 9 adds the second tenant of MGPUSim's live re-key probe run: a Prime+Probe attacker that owns 8 regions in each of the 256 sets, built under the published key. Every round it primes its sets, the victim's recorded GEMM events run, and it probes which of its regions are gone. The counts per round and per set form the probe contention matrix, the attacker's whole view of the victim. Three builds cover six re-key rates; all 12 board settings equal the model, and for every k both the probe matrix and the victim's fill matrix are identical to MGPUSim's own.
+
+| k | Probe contention | Cross-tenant evictions | Re-keys | Flushed | Recoverable share (board) | Recoverable share (MGPUSim) |
+|---|---|---|---|---|---|---|
+| off | 427 | 427 | 0 | 0 | 1 | 1 |
+| 64 | 427 | 427 | 1 | 9 | 0.8244 | 0.8244 |
+| 32 | 427 | 427 | 2 | 13 | 0.3958 | 0.3958 |
+| 16 | 428 | 426 | 4 | 29 | 0.2365 | 0.2365 |
+| 8 | 441 | 432 | 9 | 58 | 0.1529 | 0.1529 |
+| 1 | 427 | 427 | 77 | 427 | 0.0562 | 0.0562 |
+
+- **Recoverable share:** the contention that falls in the 10 sets the attacker links to the victim with no re-keying (F0), per active round, relative to the no-re-key value. It is computed from the board's own probe matrices with MGPUSim's method (`tools/recoverable_p9.py`).
+- **Finding:** the total contention hardly changes with k, so the attacker still sees that a victim runs, but after each re-key the victim's footprint lands in other sets. What the attacker can tie to the victim falls to 82 % at k = 64, 24 % at k = 16 and 5.6 % at k = 1.
+- **Detector:** watching the victim's fills, 0 alarms at every k; watching the attacker tenant, an alarm in every round from round 1, with 0 false alarms.
+
+## 10. Comparison across the three vehicles
 
 | | Behavioural model (BEH, Python) | Architectural model (ARCH, MGPUSim) | FPGA prototype (FPGA) |
 |---|---|---|---|
@@ -156,9 +174,10 @@ MGPUSim ran a 1024³ GEMM once for each k and recorded every event that changed 
 | Page walk | — | fixed 100 cycles (assumed) | **50 cycles measured** on SDRAM |
 | Re-key cost at k = 16 | ≈ 6 % overhead (modelled, knee at R = 16) | GEMM: +396 % walks, +1.06 % simulated time | Synthetic trace: +14.5 % walks, +10.85 % run time. MGPUSim's GEMM (Phase 8): the same +396 % walks, +61.1 % board run time |
 | Detector | AUC ≈ 0.93, TPR 0.85 at FPR 0.05 | AUC 1.000, alarm at round 1, 0/38 false alarms | 0 differences from the PoC on 10,276 decisions; 7.3 µs per decision |
+| Attacker's recoverable share | — | 0.82 (k = 64) to 0.056 (k = 1) | identical, from the board's probe matrices (Phase 9) |
 
 **Why the slowdowns differ:** Phase 8 replays MGPUSim's own GEMM on the board, and the walks, flushes and sets come out identical, so the two vehicles agree on who pays. The time cost differs because the board stalls on every walk (1 µs of SDRAM), while a GPU computes between translations and hides most walk latency. The FPGA number is an upper bound.
 
-## 10. Resource use
+## 11. Resource use
 
 See [architecture.md § 5](architecture.md#5-resource-use).

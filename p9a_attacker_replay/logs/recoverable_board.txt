@@ -1,0 +1,4 @@
+static: |F0| = 10 sets, recoverable per round 5.5455
+k1: recoverable per round 0.3117  share 0.0562
+k32: recoverable per round 2.1948  share 0.3958
+k64: recoverable per round 4.5714  share 0.8244

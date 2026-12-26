@@ -12,6 +12,7 @@ Each phase has one top-level module that connects the block under test to the bo
 | `top_p5` | 5 | — (parameters live in `p5_core`) | — |
 | `top_p6` | 6 | `DB_BITS` = 19, `NAME_BITS` = 27 (name shown for about 2 s), `INIT_WAIT` = 10000 | 39 SDRAM pins (`DRAM_*`) |
 | `top_p7` | 7 | `NA` = 32768, `NR` = 96 rounds, `NE` = 32, `DB_BITS`, `INIT_WAIT` | 39 SDRAM pins (`DRAM_*`) |
+| `top_p9` | 9 | as `top_p8`; the eviction-set ROM and probe RAM have fixed sizes (2,048 regions, 128 rounds × 256 sets) | 39 SDRAM pins (`DRAM_*`) |
 | `top_p8` | 8 | `NEV` = event ROM depth (set per build in the `.qsf`), `NPG` = 2048 pages, `DB_BITS` = 19, `INIT_WAIT`, `ATK_START` = 31 | 39 SDRAM pins (`DRAM_*`) |
 
 **Common board ports:** `CLOCK_50`, `KEY[3:0]` (active low), `SW[9:0]`, `LEDR[9:0]`, `HEX0` … `HEX5` (active low segments).
@@ -33,9 +34,9 @@ Each phase has one top-level module that connects the block under test to the bo
 
 Switches are sampled when KEY0 is pressed. Each phase README and summary lists every counter code and the value to expect.
 
-## JTAG readout (Phases 4b to 8)
+## JTAG readout (Phases 4b to 9)
 
-`top_p4b`, `top_p5`, `top_p7`, `top_p8` and the Phase 6 design include an Intel In-System Sources & Probes block (`altsource_probe`). A host Tcl script (`board_tests.tcl`, run by `board_run.bat`) sets the sources like switches, presses start, waits and reads all counters, so no number is typed by hand.
+`top_p4b`, `top_p5`, `top_p7`, `top_p8`, `top_p9` and the Phase 6 design include an Intel In-System Sources & Probes block (`altsource_probe`). A host Tcl script (`board_tests.tcl`, run by `board_run.bat`) sets the sources like switches, presses start, waits and reads all counters, so no number is typed by hand.
 
 | Instance | Probe bits | Source bits | Layout |
 |---|---|---|---|
@@ -43,13 +44,14 @@ Switches are sampled when KEY0 is pressed. Each phase README and summary lists e
 | `P2` (Phase 6) | 100 | 4 | errors [15:0], checked [31:16], signature [47:32], cycles [79:48], first bad key [87:80], run count [95:88], done 96, pass 97, fail 98. Sources: [0] remote, [1] start, [2] fault, [3] clear |
 | `P7` (Phase 7) | 433 | 8 | 16 × 24-bit counters [383:0] in SW3:0 order, run count [391:384], done 392, pass 393, fail 394, cfg [400:395], signature [432:401]. Sources: [0] remote, [1] start, [7:2] cfg |
 | `P8` (Phase 8) | 489 | 21 | 15 × 24-bit counters [359:0] in SW3:0 order, run count [367:360], done 368, pass 369, fail 370, cfg [376:371], signature [408:377], read data [488:409]. Sources: [0] remote, [1] start, [7:2] cfg, [20:8] read address: with bit 12 low, one 80-bit row of the fill matrix (8 sets × 10 bits); with bit 12 high, the record and flushed count of one round |
+| `P9` (Phase 9) | 497 | 22 | 14 × 24-bit counters [335:0] (as P8 without the event count), probe total [351:336], cross-tenant evictions [367:352], run count [375:368], done 376, pass 377, fail 378, cfg [384:379], signature [416:385], read data [496:417]. Sources: [0] remote, [1] start, [7:2] cfg, [21:8] read address: [13:12] = 0 fill matrix row, 1 round record, 2 probe matrix row (8 sets × 4 bits) |
 | `P5` | 469 | 14 | 14 × 24-bit counters [335:0], cycles [367:336], signature [399:368], run record [452:400], done 453, pass 454, fail 455, busy 456, faults [459:457], last alarm 460, run count [468:461]. Sources: [0] remote, [1] start, [10:3] run index, [13:11] {period19, hpoff, nomean}. Phase 6 adds source [14] = SW4 alarm rule (15 source bits) |
 
 All JTAG sources go through a 2-flop synchroniser before the 50 MHz logic uses them (see [../bugs-and-lessons.md](../bugs-and-lessons.md) for why).
 
 In Phase 6, `P4B` has the Phase 4b layout and `P5` the Phase 5 layout, so the same decoding applies.
 
-Because `altsource_probe` is an Intel IP, `top_p4b`, `top_p5`, `top_p6`, `top_p7` and `top_p8` compile only in Quartus. The Icarus testbenches drive the core directly (`tb_p4b.v`, `tb_p6.v`, `tb_p7.v` and `tb_p8.v` use `-DSIM`; `tb_p5.v` instantiates `p5_core`).
+Because `altsource_probe` is an Intel IP, `top_p4b`, `top_p5`, `top_p6`, `top_p7`, `top_p8` and `top_p9` compile only in Quartus. The Icarus testbenches drive the core directly (`tb_p4b.v`, `tb_p6.v`, `tb_p7.v`, `tb_p8.v` and `tb_p9.v` use `-DSIM`; `tb_p5.v` instantiates `p5_core`).
 
 ## Phase 6: one design for three tests
 
@@ -103,3 +105,17 @@ SW9..SW4 form the setting number `cfg` (0 to 63) used by the JTAG script.
 | LEDR0 / LEDR9 | PASS / FAIL (LEDR9 also when the selected stream is not in this build); LEDR3 alarm, LEDR4 re-key + flush, LEDR8 what-if with re-key |
 
 SW9..SW4 form the setting number `cfg` used by the JTAG script; SW9 stays at 0.
+
+## Phase 9: the attacker on the chip
+
+`top_p9` is `top_p8` plus MGPUSim's Prime+Probe attacker: an eviction-set ROM, a prime and probe state machine that shares the TLB port, and a probe matrix RAM. The same RTL is compiled into three builds (9a, 9b, 9c) that differ only in their ROMs.
+
+| Control | Job |
+|---|---|
+| KEY0 / KEY1 | Start a run (switches latched here) / clear |
+| SW7:5 | k, as in Phase 8; a k that is not in the build ends at once with LEDR9 on |
+| SW8 | Detector view: 0 the victim's fills, 1 the attacker tenant's accesses |
+| SW3:0 | Counter shown on HEX5..HEX0 (listed in [p9a_attacker_replay/README.md](../../p9a_attacker_replay/README.md#controls)); 3 = probe contention total, D = cross-tenant evictions |
+| LEDR0 / LEDR9 | PASS / FAIL; LEDR6 attacker unit busy, LEDR8 board re-key timer |
+
+SW9..SW4 form the setting number `cfg`; SW4 and SW9 stay at 0.

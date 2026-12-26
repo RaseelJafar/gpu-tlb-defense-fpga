@@ -69,6 +69,18 @@ Phase 8 records MGPUSim itself. Two patches add a read-only recorder to the last
 
 The event files are not part of this repository, so step 2 needs a new MGPUSim run. The packed ROMs and golden data of all four builds are included.
 
+## Phase 9: the attacker from MGPUSim's live re-key probe runs
+
+Phase 9 uses the same recorder. Build 9a reuses Phase 8's k1 recording; 9b and 9c use MGPUSim's live re-key probe runs at k = 16 and 8, recorded the same way. `tools/pack_p9.py` adds the attacker's eviction sets (8 regions per set under key 0, as akita's `BuildAllEvictionSets`), packs the ROMs and runs the bit-exact model with the attacker, which writes `golden/` and `rom/expected9.json`:
+
+```sh
+cd p9a_attacker_replay
+python3 tools/pack_p9.py --out . timer=<k1 recording .ev>        # 9a
+python3 tools/pack_p9.py --out ../p9b_attacker_k16 k16=<k16 .ev>  # 9b (9c: k8=...)
+```
+
+It reads the epoch keys from `../vectors/epoch_keys.csv` (copy it from `p8_gemm_replay/vectors/`). The recordings are not part of this repository; MGPUSim's own probe and fill matrices for each k are, in `mgpusim_ref/`, so the board can be compared with MGPUSim without them.
+
 ## File formats
 
 Each `vectors/` and `rom/` folder has a README with the bit layout of every `.hex` word.

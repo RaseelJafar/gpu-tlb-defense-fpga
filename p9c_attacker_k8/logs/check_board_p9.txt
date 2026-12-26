@@ -1,0 +1,6 @@
+Totals vs model:
+  cfg  8 k=8  victim   OK   rounds 81 walks 50820 probe 441 cross 432 rekeys 9 flushed 58 alarms 0 false 0 first 0 cycles 3845770
+  cfg 24 k=8  attacker OK   rounds 81 walks 50820 probe 441 cross 432 rekeys 9 flushed 58 alarms 81 false 0 first 1 cycles 3808399
+Matrices:
+  k8    : fills == model, probe == model (81 rounds, probe total 441); probe vs MGPUSim: IDENTICAL; fills vs MGPUSim: IDENTICAL
+ALL MATCH

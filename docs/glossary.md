@@ -24,6 +24,8 @@
 | **Negative control** | A test that must fail, used to show the checker is honest (here: fault switches) |
 | **Page walk** | Reading the page tables to translate an address after a TLB miss |
 | **PoC** | The Python proof of concept (`PoC-Graduation-Project`), which is the behavioural model, BEH |
+| **Probe contention matrix** | The attacker's view in Phase 9 and MGPUSim: per round and per set, how many of its 8 primed regions the victim evicted |
+| **Recoverable share** | The part of the attacker's probe contention that still falls in the sets it linked to the victim with no re-keying, relative to that no-re-key value (MGPUSim's measure, Phase 9) |
 | **Prime+Probe** | Side-channel attack: fill a set, let the victim run, check what was evicted |
 | **Published map** | The fixed, public set hash (key 0); row r takes VA bits 20+r, 28+r, 36+r, 44+r |
 | **Q24** | Fixed-point format with 24 fraction bits (value × 2²⁴) |

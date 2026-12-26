@@ -3,7 +3,7 @@
 **The FPGA prototype of the project "GPU Malware Detection and Prevention for AI Systems".**
 This repository takes the defence that the project first built in Python and then in a GPU simulator, and builds it as real hardware on a Terasic DE1-SoC board (Intel Cyclone V FPGA). Every result on the board is checked, item by item, against the simulator's own code.
 
-> **In one sentence:** we put a copy of a GPU's shared TLB on an FPGA, added our keyed set index, live re-keying with a flush, real page walks in DRAM and the fused attack detector, and showed that the hardware gives exactly the same answers as the simulator in **1,102,518 checks with 0 mismatches**. The later phases run it all from one design, run prevention and live detection together, round by round, on one chip, and finally replay MGPUSim's own GEMM workload on the board, event for event.
+> **In one sentence:** we put a copy of a GPU's shared TLB on an FPGA, added our keyed set index, live re-keying with a flush, real page walks in DRAM and the fused attack detector, and showed that the hardware gives exactly the same answers as the simulator in **1,714,806 checks with 0 mismatches**. The later phases run it all from one design, run prevention and live detection together, round by round, on one chip, replay MGPUSim's own GEMM workload on the board, event for event, and finally add MGPUSim's Prime+Probe attacker, whose view of the victim the board reproduces exactly.
 
 ---
 
@@ -58,7 +58,8 @@ New to the topic? Read [docs/background.md](docs/background.md) first. It explai
 | Do all the tests fit in one design? | Yes. Phase 6 runs the keyed index, the TLB with re-key, flush and page walks, and the detector from one bitstream: 374 of 397 memory blocks, timing met, every board value equal to akita and the PoC |
 | Can prevention and detection run together, live? | Yes. Phase 7 re-keys every k rounds and scores each round's TLB fills as it ends: no false alarms, and with the current-round honeypot an attack is caught in the round it starts, 1.5 to 18.6 µs after that round ends; all 64 switch settings equal the model |
 | Does the board agree with the simulator on a real GPU workload? | Yes. Phase 8 replays every last-level TLB event of MGPUSim's 1024³ GEMM for 8 values of k: every hit, set and flush, and every per-round, per-set fill count, equal MGPUSim's. 32 settings, 399,086 events, 0 mismatches |
-| Is each checker honest? | Yes. Phases 2 to 6 have fault switches (negative controls) that must, and do, produce mismatches. Phases 7 and 8 reuse the same TLB and detector, checked against the model in every round |
+| Does the board see what the attacker sees? | Yes. Phase 9 adds MGPUSim's Prime+Probe attacker with real TLB accesses. For 6 re-key rates its probe contention matrix equals MGPUSim's, and the share of the signal it can tie to the victim falls from 100 % to 82 % at k = 64 and 5.6 % at k = 1, as in MGPUSim |
+| Is each checker honest? | Yes. Phases 2 to 6 have fault switches (negative controls) that must, and do, produce mismatches. Phases 7 to 9 reuse the same TLB and detector, checked against the model in every round |
 
 ## How every phase is verified
 
@@ -93,6 +94,7 @@ Each phase builds on the one before. Every folder is a self-contained Quartus pr
 | 6 | [`p6_demo/`](p6_demo/) | Phases 2, 4b and a trimmed Phase 5 in one design, chosen with a button | All three tests match akita and the PoC; 0 differences | 4,448 ALMs, 374 M10K, 23 DSP |
 | 7 | [`p7_live_loop/`](p7_live_loop/) | Live loop: re-key + flush every k rounds, and the detector scoring each round's real TLB fills | 64 settings × 96 rounds, 0 mismatches; 0 false alarms; k = 16 costs +26.9 % | 2,988 ALMs, 221 M10K, 23 DSP |
 | 8 | [`p8_gemm_replay/`](p8_gemm_replay/) | MGPUSim's real GEMM TLB events replayed in GPU time through the same hardware, exact for each k | 32 settings in 4 builds, 0 mismatches; every fill matrix equals MGPUSim's | 3,126 ALMs, 346 M10K, 23 DSP (largest build) |
+| 9 | [`p9a_attacker_replay/`](p9a_attacker_replay/), [`p9b_attacker_k16/`](p9b_attacker_k16/), [`p9c_attacker_k8/`](p9c_attacker_k8/) | MGPUSim's Prime+Probe attacker on the chip: prime, victim events, probe, every round | 12 settings in 3 builds, 0 mismatches; probe and fill matrices identical to MGPUSim's for 6 values of k | 3,375 ALMs, 388 M10K, 23 DSP (largest build) |
 
 All numbers with their sources: [docs/results.md](docs/results.md).
 
@@ -110,6 +112,7 @@ flowchart TB
     P4b --> P7["Phase 7<br/>live loop: prevent every k rounds<br/>+ live_det.v on real TLB fills"]
     P5 --> P7
     P7 --> P8["Phase 8<br/>MGPUSim's GEMM events<br/>replayed exactly"]
+    P8 --> P9["Phase 9<br/>+ MGPUSim's Prime+Probe<br/>attacker on the chip"]
     P6 -.-> F["Next: boot from flash<br/>(future)"]
 ```
 
@@ -131,9 +134,10 @@ cd ../p5_detector && sh run_p5.sh      # ~20 s    -> "RESULT mode=0 10276 0 0 16
 cd ../p6_demo && sh run_sim.sh +t2     # < 1 s    -> "T-P6 sim: PASS (0 failures)" (+t4b ~3 min, +t5 ~2.5 min)
 cd ../p7_live_loop && sh run_sim.sh +cfgs=37   # ~1 min -> "RESULT cfg=37 mism=0 rounds=96 ... pass=1"
 cd ../p8_gemm_replay && sh run_sim.sh +cfgs=1,11  # ~1 min -> "RESULT cfg=1 mism=0 rounds=75 walks=2104 ... pass=1"
+cd ../p9a_attacker_replay && sh run_sim.sh +cfgs=0  # ~2 min -> "RESULT cfg=0 mism=0 rounds=79 walks=50009 probe=427 ... pass=1"
 ```
 
-All nine reproduce the saved logs with Icarus Verilog 12. Times are from a 4-core Linux machine.
+All ten reproduce the saved logs with Icarus Verilog 12. Times are from a 4-core Linux machine.
 
 Each phase README says what the output should be.
 
@@ -149,7 +153,7 @@ Install **Quartus Prime Lite 25.1std** with Cyclone V support. Open the phase's 
 2. Quartus → *Tools → Programmer* → *Hardware Setup* = `DE-SoC [USB-1]` → *Auto Detect* → pick **5CSEMA5** → *Change File* → `output_files/<project>.sof` → tick *Program/Configure* → *Start*.
 3. Press **KEY0**. Read the counters on the HEX displays, choosing which one with the switches.
 
-Phases 4b and 5 can also run and read every counter over the USB cable with `board_run.bat`, and Phases 6, 7 and 8 with `run_tests_p6.bat`, `run_tests_p7.bat` and `run_tests_p8.bat`. See [docs/de1-soc/](docs/de1-soc/) for the board, why we chose it, and how to run each design.
+Phases 4b and 5 can also run and read every counter over the USB cable with `board_run.bat`, and Phases 6 to 9 with `run_tests_p6.bat` to `run_tests_p9.bat`. See [docs/de1-soc/](docs/de1-soc/) for the board, why we chose it, and how to run each design.
 
 ## Repository map
 
@@ -168,7 +172,10 @@ Phases 4b and 5 can also run and read every counter over the USB cable with `boa
 ├── p5_detector/              Phase 5: fused detector on chip (golden/ = PoC-made inputs)
 ├── p6_demo/                  Phase 6: one demo design with tests 2, 4b and 5
 ├── p7_live_loop/             Phase 7: prevention and live detection on one chip
-└── p8_gemm_replay/           Phase 8: MGPUSim's GEMM replayed on the board (builds A to D)
+├── p8_gemm_replay/           Phase 8: MGPUSim's GEMM replayed on the board (builds A to D)
+├── p9a_attacker_replay/      Phase 9: MGPUSim's attacker on the chip (k off, 64, 32, 1; describes the phase)
+├── p9b_attacker_k16/         Phase 9: the same at k = 16
+└── p9c_attacker_k8/          Phase 9: the same at k = 8
 ```
 
 Inside every phase folder the layout is the same:
@@ -183,7 +190,7 @@ Inside every phase folder the layout is the same:
 | `tools/` | Go tests that export golden data from akita, and Python packers |
 | `*.qpf`, `*.qsf`, `*.sdc` | Quartus project, pin assignments, timing constraints |
 | `run_t*.sh`, `run_p5.sh`, `run_sim.sh` | Simulation script |
-| `compile_*.bat`, `board_run.bat`, `run_tests_p6.bat` to `run_tests_p8.bat`, `*.tcl` | Windows compile, upload and JTAG test scripts |
+| `compile_*.bat`, `board_run.bat`, `run_tests_p6.bat` to `run_tests_p9.bat`, `*.tcl` | Windows compile, upload and JTAG test scripts |
 | `logs/`, `t*_result.log` | Compile logs, simulation output and board readouts kept as evidence |
 
 ## Documentation
@@ -200,15 +207,15 @@ Inside every phase folder the layout is the same:
 
 ## Status and future work
 
-Phases 0 to 8 are complete and confirmed on the board. Possible next steps:
+Phases 0 to 9 are complete and confirmed on the board. Possible next steps:
 
 - **Boot from flash:** store the Phase 6 design in the board's flash (`.jic`) so it starts on power-up without a host PC.
-- **Real attacker on chip:** let the attacker make real TLB accesses in Phases 7 and 8, so its leak under each k is measured on the chip, not only in the PoC and the simulator.
+- **Adaptive attacker:** Phase 9's attacker keeps its eviction sets on the published key, as in MGPUSim; an attacker that rebuilds its sets after each re-key is the next test. k = 4 and k = 2 need new MGPUSim recordings.
 - **Detector in software:** run the detector on the board's ARM cores and generate keys at run time.
 
 Details: [docs/future-work.md](docs/future-work.md).
 
-**Main limitations** (each is explained in its phase summary): the Phase 3 to 7 traces are synthetic two-tenant workloads replayed back to back with no compute between accesses, so the slowdown is an upper bound; Phase 8 uses MGPUSim's real GEMM events in GPU time, but every page walk still stalls the replay, so its slowdown is also an upper bound for the board's memory, not a GPU prediction; the attacker is modelled at translation level, as in the simulator; Layers A and B of the detector come from host data in ROM; designs are loaded as volatile `.sof` files; the Phase 6 detector runs a trimmed set of 13 of the 42 traces; in Phase 7 the attacker's footprint is fed into the detector rather than made of real TLB accesses, and the re-key runs on a timer, not on the alarm; Phase 8's what-if mode is only a lower bound on walks when k is on.
+**Main limitations** (each is explained in its phase summary): the Phase 3 to 7 traces are synthetic two-tenant workloads replayed back to back with no compute between accesses, so the slowdown is an upper bound; Phase 8 uses MGPUSim's real GEMM events in GPU time, but every page walk still stalls the replay, so its slowdown is also an upper bound for the board's memory, not a GPU prediction; the attacker is modelled at translation level, as in the simulator (in Phase 9 it makes real TLB accesses, but reads residency, not timing); Layers A and B of the detector come from host data in ROM; designs are loaded as volatile `.sof` files; the Phase 6 detector runs a trimmed set of 13 of the 42 traces; in Phase 7 the attacker's footprint is fed into the detector rather than made of real TLB accesses, and the re-key runs on a timer, not on the alarm; Phase 8's what-if mode is only a lower bound on walks when k is on.
 
 ## Related repositories and reference
 

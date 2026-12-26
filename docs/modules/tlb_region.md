@@ -38,6 +38,7 @@ Each access has exactly one outcome:
 | `req_pid` | in | 2 | Tenant id |
 | `req_region` | in | 27 | VA[46:20] |
 | `req_sub` | in | 4 | VA[19:16], the 64 KB page inside the region |
+| `req_op` | in | 2 | *(Phase 9)* 0 access, 1 probe: is the region resident? read-only, no insert and no LRU change; 2 prime: if missing, evict the LRU way and install it, then make it most recent (akita's `TLB.Prime`). For probe and prime, `hit` means the region is resident |
 | `busy` | out | 1 | Operation in progress |
 | `done` | out | 1 | Pulse: the outcome outputs are valid |
 | `hit`, `subfill`, `evict_valid`, `evict_cross` | out | 1 each | Outcome of the access |

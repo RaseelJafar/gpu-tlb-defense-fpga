@@ -1,0 +1,15 @@
+Totals vs model:
+  cfg  0 k=0  victim   OK   rounds 79 walks 50009 probe 427 cross 427 rekeys 0 flushed 0 alarms 0 false 0 first 0 cycles 3783666
+  cfg  2 k=1  victim   OK   rounds 79 walks 50009 probe 427 cross 427 rekeys 77 flushed 427 alarms 0 false 0 first 0 cycles 3823039
+  cfg 12 k=32 victim   OK   rounds 79 walks 50009 probe 427 cross 427 rekeys 2 flushed 13 alarms 0 false 0 first 0 cycles 3784703
+  cfg 14 k=64 victim   OK   rounds 79 walks 50009 probe 427 cross 427 rekeys 1 flushed 9 alarms 0 false 0 first 0 cycles 3784382
+  cfg 16 k=0  attacker OK   rounds 79 walks 50009 probe 427 cross 427 rekeys 0 flushed 0 alarms 79 false 0 first 1 cycles 3748187
+  cfg 18 k=1  attacker OK   rounds 79 walks 50009 probe 427 cross 427 rekeys 77 flushed 427 alarms 79 false 0 first 1 cycles 3787713
+  cfg 28 k=32 attacker OK   rounds 79 walks 50009 probe 427 cross 427 rekeys 2 flushed 13 alarms 79 false 0 first 1 cycles 3748684
+  cfg 30 k=64 attacker OK   rounds 79 walks 50009 probe 427 cross 427 rekeys 1 flushed 9 alarms 79 false 0 first 1 cycles 3748390
+Matrices:
+  static: fills == model, probe == model (79 rounds, probe total 427); probe vs MGPUSim: IDENTICAL; fills vs MGPUSim: IDENTICAL
+  k1    : fills == model, probe == model (79 rounds, probe total 427); probe vs MGPUSim: IDENTICAL; fills vs MGPUSim: IDENTICAL
+  k32   : fills == model, probe == model (79 rounds, probe total 427); probe vs MGPUSim: IDENTICAL; fills vs MGPUSim: IDENTICAL
+  k64   : fills == model, probe == model (79 rounds, probe total 427); probe vs MGPUSim: IDENTICAL; fills vs MGPUSim: IDENTICAL
+ALL MATCH

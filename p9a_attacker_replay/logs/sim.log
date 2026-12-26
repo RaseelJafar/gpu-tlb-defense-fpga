@@ -1,0 +1,2 @@
+RESULT cfg=0 mism=0 rounds=79 walks=50009 probe=427 rekeys=0 flushed=0 alarms=0 falarms=0 first=0 react=0 cycles=3783676 werr=0 dmax=911 cross=427 hits=1358 sig=4071749240 pass=1 viol=0
+RESULT cfg=16 mism=0 rounds=79 walks=50009 probe=427 rekeys=0 flushed=0 alarms=79 falarms=0 first=1 react=73 cycles=3748213 werr=0 dmax=73 cross=427 hits=1358 sig=661360127 pass=1 viol=0

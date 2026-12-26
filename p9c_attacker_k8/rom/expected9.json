@@ -1,0 +1,38 @@
+{
+ "8": {
+  "walks": 50820,
+  "hits": 7,
+  "flushed": 58,
+  "rekeys": 9,
+  "alarms": 0,
+  "false_alarms": 0,
+  "first_alarm": 0,
+  "sig": 459066251,
+  "mism": 0,
+  "rounds": 81,
+  "probe": 441,
+  "cross": 432,
+  "cfg": 8,
+  "stream": "k8",
+  "k": 8,
+  "view": "victim"
+ },
+ "24": {
+  "walks": 50820,
+  "hits": 7,
+  "flushed": 58,
+  "rekeys": 9,
+  "alarms": 81,
+  "false_alarms": 0,
+  "first_alarm": 1,
+  "sig": 3825316136,
+  "mism": 0,
+  "rounds": 81,
+  "probe": 441,
+  "cross": 432,
+  "cfg": 24,
+  "stream": "k8",
+  "k": 8,
+  "view": "attacker"
+ }
+}
