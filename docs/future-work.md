@@ -1,13 +1,13 @@
 # Future work and limitations
 
-Phases 0 to 11 are complete and confirmed on the board. This page lists what could come next and the limits of the current results.
+Phases 0 to 11 are complete and confirmed on the board, and Phase 12 holds the flash image of the final design. This page lists what could come next and the limits of the current results.
 
 ## Possible next steps
 
 | Step | What | Why |
 |---|---|---|
 | Layer C policy | Choose how the rhythm layer behaves when the detector runs after every round. Phase 6 offers both rules on a switch; Phase 7 uses the 60-round warm-up | Evaluated after every round, the PoC detector alarms on every non-idle benign trace at round 8 (see [results.md § 5](results.md#5-detector-on-chip-phase-5) and [§ 6](results.md#6-one-design-for-all-tests-phase-6)) |
-| Boot from flash | Store the Phase 6 design in the board's EPCQ flash (`.sof` → `.jic`), with the MSEL switches set for flash boot, and check that it starts on power-up | A standalone demo that runs without a host PC |
+| Test the flash boot | Write Phase 12's `p12_demo.jic` to the board's EPCS128 flash, power-cycle, and run the demo script without a host PC | Confirms on the board that the final design starts on its own |
 | Honeypot window | Decide between the PoC mean over all rounds and the current-round honeypot | In Phase 7 the PoC mean never detects an attack that starts at round 41 or 81; the current-round window catches it in its first round with no false alarms |
 | Adaptive attacker on chip | Let the Phase 9 attacker rebuild its eviction sets after each re-key, or use a timing-based probe | Phase 9's attacker keeps its sets on the published key, as in MGPUSim |
 | Late-starting attack | Record an MGPUSim run where the attacker starts after the victim, and replay it in Phase 11 | In Phase 11 the attacker is present from round 1, so detection in round 1 is by construction |
@@ -37,6 +37,6 @@ On-chip memory is the limit. Phase 6 fits Phases 2, 4b and a trimmed Phase 5 in 
 - **Re-keying is not triggered by the alarm, on purpose:** a tenant that could cause re-keys could trip them on purpose and slow its neighbour down, so Phase 11 re-keys on a fixed round count and pays that cost in every run, attack or not.
 - **Phase 9 inputs:** the MGPUSim recordings are not included, so `pack_p9.py` needs a new MGPUSim run; MGPUSim's reference matrices are included in each build's `mgpusim_ref/`.
 - **Key reuse in Phase 7:** with small k the run needs more than 31 new keys, so the 32 epoch keys are reused in turn.
-- **Volatile configuration:** designs are loaded as `.sof` files and are lost at power-off.
+- **Volatile configuration:** Phases 0 to 11 are loaded as `.sof` files and are lost at power-off. The Phase 12 flash image has been made but not yet written to the flash and tested.
 - **Trimmed detector set in Phase 6:** the merged design runs 13 of the 42 detector traces; the full set runs in Phase 5.
 - **Phase 5 golden data:** `tools/make_golden.py` needs the Phase Two simulation result folders, which are not part of this repository. The packed ROMs can be rebuilt from `p5_detector/golden/`, which is included.

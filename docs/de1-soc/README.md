@@ -64,7 +64,7 @@ Build output (`db/`, `output_files/`, reports) is not kept in git; see `.gitigno
 3. *Auto Detect* → choose **5CSEMA5** when asked.
 4. Select the FPGA row → *Change File* → `output_files/<project>.sof` → tick *Program/Configure* → *Start*.
 
-A `.sof` is lost when the board is switched off. Booting the Phase 6 design from flash (`.jic`) is future work.
+A `.sof` is lost when the board is switched off. To start a design at power-on, it is converted to a `.jic` and written to the board's EPCS128 configuration flash: [`p12_demo_flash/`](../../p12_demo_flash/) holds the final design in this form, with the steps (the flash has not yet been written and tested on the board).
 
 **"No Hardware"** in the Programmer usually means the board is off or the cable is not selected in Hardware Setup.
 
@@ -104,4 +104,4 @@ Phase 4b also has `tests_all.bat` / `board_tests_all.tcl`, which runs every faul
 ## 8. Safety notes
 
 - Do not upload a design whose pins have not been checked against the `.pin` report.
-- Keep the board's MSEL switches as they are for JTAG configuration. Changing them is only needed for booting from flash.
+- Keep the board's MSEL switches (SW10 on the back) at their default `10010` (AS mode): it accepts JTAG uploads and also starts from the flash at power-on.

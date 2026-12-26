@@ -201,6 +201,8 @@ All three parts run together on MGPUSim's GEMM, with and without MGPUSim's Prime
 - **Deception on top:** decoy share = (probe contention − contention without the decoy) / probe contention. The victim loses no entries at strengths 0.5 and 1. The decoy's work is 8 to 24 µs per round.
 - **Re-keying is paid in every run:** benign cost grows from +15 % at k = 64 to +359 % at k = 1. Under attack the run time hardly changes with k (3.74 to 3.85 million cycles), because the attacker already evicts the victim every round.
 
+The final demo ([Phase 12](../p12_demo_flash/)) is build 11b (k = 16) unchanged, as a flash image: its six runs and the expected value of every HEX page are in [`DEMO_SCRIPT.md`](../p12_demo_flash/DEMO_SCRIPT.md).
+
 ## 12. Comparison across the three vehicles
 
 | | Behavioural model (BEH, Python) | Architectural model (ARCH, MGPUSim) | FPGA prototype (FPGA) |

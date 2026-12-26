@@ -117,4 +117,4 @@ Run time of test 4b, in cycles at 50 MHz: off 895,998 · k = 16 993,165 (+10.8 %
 
 **Resources:** 4,448 ALMs (14 %), 4,940 registers, **374 of 397 M10K (94 %)**, 23 DSP, 106 pins (0 differences from the `.pin` report). Timing met at 50 MHz in every corner, setup slack **+0.20 ns** (Phase 4b alone had +1.20 ns).
 
-**Limits:** the design is still loaded as a volatile `.sof`; booting from the board's flash is the next step. The detector runs a trimmed set of 13 of the 42 Phase 5 traces.
+**Limits:** the design is still loaded as a volatile `.sof`; booting from the board's flash is done for the final design in [Phase 12](../p12_demo_flash/). The detector runs a trimmed set of 13 of the 42 Phase 5 traces.

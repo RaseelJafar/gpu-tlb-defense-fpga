@@ -99,6 +99,7 @@ Each phase builds on the one before. Every folder is a self-contained Quartus pr
 | 9 | [`p9a_attacker_replay/`](p9a_attacker_replay/), [`p9b_attacker_k16/`](p9b_attacker_k16/), [`p9c_attacker_k8/`](p9c_attacker_k8/) | MGPUSim's Prime+Probe attacker on the chip: prime, victim events, probe, every round | 12 settings in 3 builds, 0 mismatches; probe and fill matrices identical to MGPUSim's for 6 values of k | 3,375 ALMs, 388 M10K, 23 DSP (largest build) |
 | 10 | [`p10_decoy/`](p10_decoy/) | The decoy (Deceive) with real TLB entries: victim, attacker and hypervisor decoy share the TLB | 9 settings, 4,340 fingerprints, 0 mismatches; attacker accuracy as in the PoC | 1,631 ALMs, 292 M10K |
 | 11 | [`p11a_rekey_static_k64_k32_k1/`](p11a_rekey_static_k64_k32_k1/) and 11b to 11e | The full defence on one chip: re-key every k rounds, two-channel live detector, decoy on alarm, with MGPUSim's GEMM and attacker | 36 runs in 5 builds, 0 mismatches; detected in round 1 at every k; no false alarm | up to 4,106 ALMs and 390 M10K, 23 DSP |
+| 12 | [`p12_demo_flash/`](p12_demo_flash/) | The final demo: build 11b (k = 16) in the board's flash, started at power-on and run with switches, buttons and the HEX displays only | Same bitstream as build 11b (`ALL MATCH`); flash image made, 0 errors; not yet programmed on the board | as build 11b |
 
 All numbers with their sources: [docs/results.md](docs/results.md).
 
@@ -120,7 +121,7 @@ flowchart TB
     P9 --> P10["Phase 10<br/>the decoy with<br/>real TLB entries"]
     P9 --> P11["Phase 11<br/>detect, deceive and prevent<br/>together on one chip"]
     P10 --> P11
-    P6 -.-> F["Next: boot from flash<br/>(future)"]
+    P11 --> P12["Phase 12<br/>the full defence<br/>in flash (demo)"]
 ```
 
 ## Try it
@@ -190,7 +191,8 @@ Phases 4b and 5 can also run and read every counter over the USB cable with `boa
 ├── p11b_rekey_k16/           Phase 11: the same at k = 16
 ├── p11c_rekey_k8/            Phase 11: attack at k = 8, benign at k = 32
 ├── p11d_rekey_k1_benign/     Phase 11: benign at k = 1
-└── p11e_rekey_k8_benign/     Phase 11: benign at k = 8
+├── p11e_rekey_k8_benign/     Phase 11: benign at k = 8
+└── p12_demo_flash/           Phase 12: build 11b as a flash image for a stand-alone demo
 ```
 
 Inside every phase folder the layout is the same:
@@ -222,16 +224,15 @@ Inside every phase folder the layout is the same:
 
 ## Status and future work
 
-Phases 0 to 11 are complete and confirmed on the board. Possible next steps:
+Phases 0 to 11 are complete and confirmed on the board. Phase 12 puts build 11b in a flash image (`.jic`) for a stand-alone demo; writing it to the flash and testing the power-on start on the board are still to be done. Possible next steps:
 
-- **Boot from flash:** store the Phase 6 design in the board's flash (`.jic`) so it starts on power-up without a host PC.
 - **Adaptive attacker:** Phase 9's attacker keeps its eviction sets on the published key, as in MGPUSim; an attacker that rebuilds its sets after each re-key is the next test. k = 4 and k = 2 need new MGPUSim recordings.
 - **Late-starting attack:** in Phase 11 the attacker is present from round 1, so detection in round 1 is by construction; a recording where the attack starts later would measure the real detection delay.
 - **Detector in software:** run the detector on the board's ARM cores and generate keys at run time.
 
 Details: [docs/future-work.md](docs/future-work.md).
 
-**Main limitations** (each is explained in its phase summary): the Phase 3 to 7 traces are synthetic two-tenant workloads replayed back to back with no compute between accesses, so the slowdown is an upper bound; Phase 8 uses MGPUSim's real GEMM events in GPU time, but every page walk still stalls the replay, so its slowdown is also an upper bound for the board's memory, not a GPU prediction; the attacker is modelled at translation level, as in the simulator (in Phase 9 it makes real TLB accesses, but reads residency, not timing); Layers A and B of the detector come from host data in ROM; designs are loaded as volatile `.sof` files; the Phase 6 detector runs a trimmed set of 13 of the 42 traces; in Phases 5 to 9 the attacker's footprint that the detector scores is generated ("all sets full") rather than counted from real TLB accesses (Phase 11 counts it on chip); Phase 8's what-if mode is only a lower bound on walks when k is on.
+**Main limitations** (each is explained in its phase summary): the Phase 3 to 7 traces are synthetic two-tenant workloads replayed back to back with no compute between accesses, so the slowdown is an upper bound; Phase 8 uses MGPUSim's real GEMM events in GPU time, but every page walk still stalls the replay, so its slowdown is also an upper bound for the board's memory, not a GPU prediction; the attacker is modelled at translation level, as in the simulator (in Phase 9 it makes real TLB accesses, but reads residency, not timing); Layers A and B of the detector come from host data in ROM; designs are loaded as volatile `.sof` files (the Phase 12 flash image is made but not yet tested on the board); the Phase 6 detector runs a trimmed set of 13 of the 42 traces; in Phases 5 to 9 the attacker's footprint that the detector scores is generated ("all sets full") rather than counted from real TLB accesses (Phase 11 counts it on chip); Phase 8's what-if mode is only a lower bound on walks when k is on.
 
 ## Related repositories and reference
 

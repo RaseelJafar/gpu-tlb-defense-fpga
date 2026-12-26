@@ -37,7 +37,7 @@
 | **Region TLB** | A TLB whose ways each hold a 1 MB region with 16 sub-entries for its 64 KB pages |
 | **Replay (Phase 8)** | Playing back MGPUSim's recorded TLB events on the board, in GPU time. *Exact* replays MGPUSim's run for that k; *what-if* replays the static run and lets the board re-key |
 | **Round** | One time slice. In Phases 4 and 4b, 1,024 trace accesses; in Phase 8, 177,984 GPU cycles of the GEMM |
-| **`.sof` / `.jic`** | Quartus bitstreams: `.sof` loads over JTAG and is lost at power-off; `.jic` programs the flash |
+| **`.sof` / `.jic`** | Quartus bitstreams: `.sof` loads over JTAG and is lost at power-off; `.jic` programs the configuration flash (EPCS128 on the DE1-SoC), so the design starts at power-on (Phase 12) |
 | **Sub-fill** | A miss where the region is already resident and only the 64 KB sub-entry is filled; nothing is evicted |
 | **Signature** | A rotate-XOR of every output of a run, a fingerprint used to compare runs |
 | **Steered view** | A benign trace with the dark sets zeroed, as the deception/steering layer would leave it |

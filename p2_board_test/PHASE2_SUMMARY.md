@@ -138,7 +138,7 @@ All three variants were also checked functionally against the golden vectors (0 
 
 - The FPGA cost is not an ASIC/GPU cost; it shows **relative** overhead (fixed vs keyed) and that the logic depth is small.
 - Fmax of the cost projects is measured with virtual pins (core logic only), not a full TLB pipeline — that comes in Phase 3.
-- The design is loaded as `.sof` (lost at power-off); the permanent `.jic` comes in Phase 6.
+- The design is loaded as `.sof` (lost at power-off); the flash image (`.jic`) comes in Phase 12.
 
 ## 8. How to repeat
 

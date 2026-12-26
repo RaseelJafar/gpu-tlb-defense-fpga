@@ -160,7 +160,7 @@ With **SW9 = 1** (fault), mismatches should be `0052BA` (published) or `005403` 
 - **Synthetic benign trace.** The two tenants are GEMM-like and graph-like generators, not dumps of the Phase Two benchmarks. The attacker workload is not part of this phase.
 - **Region TLB only.** There are no L1 TLBs and no page walker; a miss is just counted.
 - **No re-key or flush yet.** That's Phase 4.
-- **Volatile `.sof`.** The design is lost at power-off; the permanent `.jic` comes in Phase 6.
+- **Volatile `.sof`.** The design is lost at power-off; the flash image (`.jic`) comes in Phase 12.
 
 ## 9. How to repeat
 

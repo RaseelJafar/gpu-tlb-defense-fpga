@@ -205,6 +205,10 @@ flowchart LR
 
 `top_p11` is Phase 9's replay and attacker unit with three additions: the Phase 10 decoy unit, a counter of each tenant's TLB accesses per set, and `live_det2`, which scores both tenants each round. The alarm arms the decoy for every later round. Re-keying stays on a fixed round count and does not listen to the alarm, so a tenant cannot cause re-keys. The design is compiled into five builds that differ only in their ROMs and `NEV`.
 
+### Phase 12: the demo in flash
+
+No new hardware. Build 11b's bitstream is converted unchanged into a flash image (`quartus_cpf -c -d EPCS128 -s 5CSEMA5`), so the whole Phase 11 design starts at power-on and is run with SW9..SW0, KEY0, KEY1, the HEX displays and the LEDs. See [`p12_demo_flash/`](../p12_demo_flash/).
+
 ## 5. Resource use
 
 | Phase | ALMs | Registers | M10K (of 397) | DSP | Pins | Setup slack @ 50 MHz |
