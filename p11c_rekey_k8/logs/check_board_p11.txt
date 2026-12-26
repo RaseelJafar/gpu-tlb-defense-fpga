@@ -1,0 +1,7 @@
+cfg  9 attack k=k8     decoy=None OK   alarms 81 (victim ch 0, other ch 81) first 1 rekeys 9 walks 50820 probe 441 decoy 0 victim-evicted 0 cycles 3845330
+cfg 12 benign k=k32    decoy=None OK   alarms 0 (victim ch 0, other ch 0) first 0 rekeys 2 walks 6266 probe 0 decoy 0 victim-evicted 0 cycles 1082585
+cfg 25 attack k=k8     decoy=0.5  OK   alarms 81 (victim ch 0, other ch 81) first 1 rekeys 9 walks 50821 probe 6441 decoy 6000 victim-evicted 0 cycles 3845535
+cfg 41 attack k=k8     decoy=1.0  OK   alarms 81 (victim ch 0, other ch 81) first 1 rekeys 9 walks 50821 probe 11481 decoy 11040 victim-evicted 0 cycles 3845603
+cfg 44 benign k=k32    decoy=1.0  OK   alarms 0 (victim ch 0, other ch 0) first 0 rekeys 2 walks 6266 probe 0 decoy 0 victim-evicted 0 cycles 1082484
+cfg 57 attack k=k8     decoy=2.0  OK   alarms 81 (victim ch 0, other ch 81) first 1 rekeys 9 walks 50821 probe 22489 decoy 22080 victim-evicted 32 cycles 3845691
+ALL MATCH

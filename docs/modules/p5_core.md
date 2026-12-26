@@ -100,3 +100,12 @@ The same arithmetic as `p5_core` (row reduction with fills capped at 8, 9-bin rh
 | `W60` | 60 | Rhythm warm-up length |
 
 Outputs per round: `alarm`, `score` (Q24 × 100), `N` (rounds scored), the row sums `Sk_o` and `Dk_o`, and a `done` pulse. A round takes about 620 cycles on average and at most 1,096.
+
+## Phase 11: `live_det2`, two channels
+
+**File:** `p11a_rekey_static_k64_k32_k1/rtl/live_det2.v` (the same in all five Phase 11 builds)
+
+`live_det` time-shared between two channels, one per tenant, as a hypervisor would run a detector per VM. Channel 0 scores the victim's per-set fills (steered, as in Phases 7 to 9). Channel 1 scores the other tenant's per-set TLB accesses, counted from its real prime and probe operations, so the attacker footprint is measured rather than generated (`atk` is gone). Each channel keeps its own history: rounds scored, the running sums, the dark-set sum and its own row-sum buffer. The datapath, the twiddle ROM, the parameters and the decision rule are shared and unchanged.
+
+New input: `ch` selects the channel scored by a `go` pulse. The fill RAM word is 4 sets × 4 bits, as before. `top_p11` scores both channels at the end of each round; the alarm is channel 0 or channel 1.
+

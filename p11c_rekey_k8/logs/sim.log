@@ -1,0 +1,6 @@
+RESULT cfg=9 mism=0 rounds=81 walks=50820 probe=441 rekeys=9 flushed=58 alarms=81 al0=0 first=1 al1=81 cycles=3845530 dins=0 vevd=0 cross=432 hmiss=0 aevd=0 dcyc=0 werr=0 sig=2812231134 pass=1 viol=0
+RESULT cfg=12 mism=0 rounds=75 walks=6266 probe=0 rekeys=2 flushed=20 alarms=0 al0=0 first=0 al1=0 cycles=1082441 dins=0 vevd=0 cross=0 hmiss=0 aevd=0 dcyc=0 werr=0 sig=1556585962 pass=1 viol=0
+RESULT cfg=25 mism=0 rounds=81 walks=50821 probe=6441 rekeys=9 flushed=58 alarms=81 al0=0 first=1 al1=81 cycles=3845544 dins=6000 vevd=0 cross=434 hmiss=1 aevd=6000 dcyc=34240 werr=0 sig=2812231134 pass=1 viol=0
+RESULT cfg=41 mism=0 rounds=81 walks=50821 probe=11481 rekeys=9 flushed=58 alarms=81 al0=0 first=1 al1=81 cycles=3845885 dins=11040 vevd=0 cross=434 hmiss=1 aevd=11040 dcyc=54400 werr=0 sig=2812231134 pass=1 viol=0
+RESULT cfg=44 mism=0 rounds=75 walks=6266 probe=0 rekeys=2 flushed=20 alarms=0 al0=0 first=0 al1=0 cycles=1082566 dins=0 vevd=0 cross=0 hmiss=0 aevd=0 dcyc=0 werr=0 sig=1556585962 pass=1 viol=0
+RESULT cfg=57 mism=0 rounds=81 walks=50821 probe=22489 rekeys=9 flushed=52 alarms=81 al0=0 first=1 al1=81 cycles=3845436 dins=22080 vevd=32 cross=434 hmiss=1 aevd=22048 dcyc=98560 werr=0 sig=2812231134 pass=1 viol=0

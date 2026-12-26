@@ -1,0 +1,7 @@
+cfg 10 benign k=k16    decoy=None OK   alarms 0 (victim ch 0, other ch 0) first 0 rekeys 4 walks 10426 probe 0 decoy 0 victim-evicted 0 cycles 1336883
+cfg 11 attack k=k16    decoy=None OK   alarms 80 (victim ch 0, other ch 80) first 1 rekeys 4 walks 49357 probe 428 decoy 0 victim-evicted 0 cycles 3741773
+cfg 27 attack k=k16    decoy=0.5  OK   alarms 80 (victim ch 0, other ch 80) first 1 rekeys 4 walks 49357 probe 6353 decoy 5925 victim-evicted 0 cycles 3741908
+cfg 42 benign k=k16    decoy=1.0  OK   alarms 0 (victim ch 0, other ch 0) first 0 rekeys 4 walks 10426 probe 0 decoy 0 victim-evicted 0 cycles 1336704
+cfg 43 attack k=k16    decoy=1.0  OK   alarms 80 (victim ch 0, other ch 80) first 1 rekeys 4 walks 49357 probe 11330 decoy 10902 victim-evicted 0 cycles 3741654
+cfg 59 attack k=k16    decoy=2.0  OK   alarms 80 (victim ch 0, other ch 80) first 1 rekeys 4 walks 49357 probe 22197 decoy 21804 victim-evicted 35 cycles 3742105
+ALL MATCH

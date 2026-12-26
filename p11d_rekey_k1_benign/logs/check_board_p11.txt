@@ -1,0 +1,3 @@
+cfg  2 benign k=k1     decoy=None OK   alarms 0 (victim ch 0, other ch 0) first 0 rekeys 77 walks 50009 probe 0 decoy 0 victim-evicted 0 cycles 3810269
+cfg 34 benign k=k1     decoy=1.0  OK   alarms 0 (victim ch 0, other ch 0) first 0 rekeys 77 walks 50009 probe 0 decoy 0 victim-evicted 0 cycles 3810489
+ALL MATCH

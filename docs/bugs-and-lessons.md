@@ -22,3 +22,4 @@ Newest first. Each bug was caught by a check (simulation, a fault switch, or com
 3. **Synchronise every signal from another clock** (buttons, switches, JTAG). The CDC bug passed simulation and only showed on the real board.
 4. **Keep fault switches as permanent negative controls.** They prove the checker can fail.
 5. **Model the external chip with its real timing.** The SDRAM model with board-like delays caught the lost-request bug before the board did.
+6. **Never let a tenant trigger the costly response.** A first version of Phase 11 re-keyed on the detector's alarm. It worked on the board, but a tenant that can trip the alarm can force re-keys ("re-keying storms") and slow its neighbour down. The final design re-keys on a fixed round count and lets the alarm arm only the decoy, which costs the victim almost nothing.

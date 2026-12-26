@@ -18,6 +18,7 @@ Every number on this page was counted by the FPGA and read from the board (HEX d
 | 8 | MGPUSim's GEMM replayed for 8 values of k: 32 settings, 399,086 events, 0 mismatches; every fill matrix equals MGPUSim's | [PHASE8_SUMMARY.md](../p8_gemm_replay/PHASE8_SUMMARY.md) |
 | 9 | MGPUSim's Prime+Probe attacker on the chip, 6 values of k: probe and fill matrices identical to MGPUSim's; recoverable share 0.82 at k = 64 to 0.056 at k = 1, as in MGPUSim | [PHASE9_SUMMARY.md](../p9a_attacker_replay/PHASE9_SUMMARY.md) |
 | 10 | The decoy with real TLB entries: 9 settings, 4,340 fingerprints, 0 mismatches; the PoC's attacker falls from 0.928 to 0.092 accuracy, as in the PoC | [PHASE10_SUMMARY.md](../p10_decoy/PHASE10_SUMMARY.md) |
+| 11 | Detect, deceive and prevent on one chip, with MGPUSim's GEMM and attacker: 36 runs in 5 builds, 0 mismatches; attack detected in round 1 at every k, no false alarm; at k = 16 the attacker keeps 23.7 % of the real signal and 96.2 % of what it sees is fake | [PHASE11_SUMMARY.md](../p11a_rekey_static_k64_k32_k1/PHASE11_SUMMARY.md) |
 
 ## 2. Cost of the keyed index (Phase 2)
 
@@ -182,7 +183,25 @@ The deception part of the defence, until now only in the behavioural model, runs
 - **An add-only decoy is a little easier to spot at low strength** (audit AUC 0.891 against 0.805). At strength 1 and 2 the decoy is detectable in both vehicles, as the PoC reports.
 - **Cost, measured only on the board:** the decoy evicts up to 14.5 % of the victim's TLB entries (strength 2), each a page walk the victim must repeat, and takes 6 to 21 µs per fingerprint to install.
 
-## 11. Comparison across the three vehicles
+## 11. Detect, deceive and prevent on one chip (Phase 11)
+
+All three parts run together on MGPUSim's GEMM, with and without MGPUSim's Prime+Probe attacker as a second tenant. The victim is re-keyed every k rounds by a fixed count, never by the alarm, so a tenant cannot trigger re-keys on purpose. A two-channel live detector scores the victim's fills (channel 0) and the other tenant's TLB accesses, counted from its real prime and probe operations (channel 1). The first alarm arms the Phase 10 decoy, which installs hypervisor entries in 45 sets before every later probe. All 36 runs (5 builds) equal the model on the board: every counter, both channels' signature and all 24 attack probe matrices.
+
+| k | Benign run cycles (vs off) | Attack: alarms victim ch / other ch | Recoverable share (decoy off) | Decoy share of the probe contention, strength 0.5 / 1 / 2 | Victim entries lost to the decoy at strength 2 |
+|---|---|---|---|---|---|
+| off | 829,517 | 0 / 79 | 1 | 93.2 / 96.2 / 98.1 % | 24 |
+| 64 | 956,346 (+15.3 %) | 0 / 79 | 0.8244 | 93.2 / 96.2 / 98.1 % | 38 |
+| 32 | 1,082,585 (+30.5 %) | 0 / 79 | 0.3958 | 93.2 / 96.2 / 98.1 % | 56 |
+| **16** | 1,336,883 (**+61.2 %**) | 0 / 80 | **0.2365** | 93.3 / **96.2** / 98.1 % | 35 |
+| 8 | 1,851,666 (+123.2 %) | 0 / 81 | 0.1529 | 93.2 / 96.2 / 98.0 % | 32 |
+| 1 | 3,810,269 (+359.3 %) | 0 / 79 | 0.0562 | 93.2 / 96.2 / 98.1 % | 42 |
+
+- **Detection does not depend on k:** the attacker is flagged in round 1 at every k, the victim's own channel never alarms, and no benign run alarms, so the decoy never fires without an attack and costs nothing then.
+- **Prevention follows k:** with the decoy off, the probe matrices are identical to Phase 9's, so the recoverable shares are the same.
+- **Deception on top:** decoy share = (probe contention − contention without the decoy) / probe contention. The victim loses no entries at strengths 0.5 and 1. The decoy's work is 8 to 24 µs per round.
+- **Re-keying is paid in every run:** benign cost grows from +15 % at k = 64 to +359 % at k = 1. Under attack the run time hardly changes with k (3.74 to 3.85 million cycles), because the attacker already evicts the victim every round.
+
+## 12. Comparison across the three vehicles
 
 | | Behavioural model (BEH, Python) | Architectural model (ARCH, MGPUSim) | FPGA prototype (FPGA) |
 |---|---|---|---|
@@ -193,9 +212,10 @@ The deception part of the defence, until now only in the behavioural model, runs
 | Detector | AUC ≈ 0.93, TPR 0.85 at FPR 0.05 | AUC 1.000, alarm at round 1, 0/38 false alarms | 0 differences from the PoC on 10,276 decisions; 7.3 µs per decision |
 | Attacker's recoverable share | — | 0.82 (k = 64) to 0.056 (k = 1) | identical, from the board's probe matrices (Phase 9) |
 | Deception (strength 2) | attacker accuracy 0.094, 77 % redirected to the decoy | — | 0.092 and 76 %, with real decoy entries; costs 14.5 % of the victim's entries (Phase 10) |
+| All three together | — | — | detected in round 1; at k = 16, 23.7 % of the real signal left and 96.2 % of the contention fake (Phase 11) |
 
 **Why the slowdowns differ:** Phase 8 replays MGPUSim's own GEMM on the board, and the walks, flushes and sets come out identical, so the two vehicles agree on who pays. The time cost differs because the board stalls on every walk (1 µs of SDRAM), while a GPU computes between translations and hides most walk latency. The FPGA number is an upper bound.
 
-## 12. Resource use
+## 13. Resource use
 
 See [architecture.md § 5](architecture.md#5-resource-use).

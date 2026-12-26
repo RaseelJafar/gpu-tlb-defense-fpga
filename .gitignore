@@ -38,3 +38,4 @@ sim_probe_*.csv
 p9*/sim.log
 p10_decoy/sim.log
 p10_decoy/golden/poc_sets.npz
+p11*/sim.log

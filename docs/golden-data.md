@@ -93,6 +93,10 @@ python3 tools/pack_p10.py <PoC folder with config.py> --out .   # writes rom/ an
 
 This was run: every file in `rom/` and `golden/` comes out byte-identical. It reads key 0 from `vectors/epoch_keys.csv`.
 
+## Phase 11: the whole loop
+
+Phase 11 replays the same MGPUSim recordings as Phases 8 and 9 (benign: Phase 8's runs at each k; attack: Phase 9's), with Phase 9's eviction sets and the decoy footprint of the PoC's decoy site (45 sets, at most 8 entries per set). A bit-exact model of the whole loop (re-key timer, attacker, decoy, two-channel detector) wrote each build's `rom/` and `golden/`. That model and its packer are not part of this repository, so the Phase 11 data can be checked (simulation and board) but not rebuilt here. With the decoy off, the attack probe matrices are identical to Phase 9's board matrices, which ties them to MGPUSim.
+
 ## File formats
 
 Each `vectors/` and `rom/` folder has a README with the bit layout of every `.hex` word.

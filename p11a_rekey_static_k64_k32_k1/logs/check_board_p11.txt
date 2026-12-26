@@ -1,0 +1,21 @@
+cfg  0 benign k=static decoy=None OK   alarms 0 (victim ch 0, other ch 0) first 0 rekeys 0 walks 2104 probe 0 decoy 0 victim-evicted 0 cycles 829517
+cfg  1 attack k=static decoy=None OK   alarms 79 (victim ch 0, other ch 79) first 1 rekeys 0 walks 50009 probe 427 decoy 0 victim-evicted 0 cycles 3783352
+cfg  3 attack k=k1     decoy=None OK   alarms 79 (victim ch 0, other ch 79) first 1 rekeys 77 walks 50009 probe 427 decoy 0 victim-evicted 0 cycles 3823551
+cfg 13 attack k=k32    decoy=None OK   alarms 79 (victim ch 0, other ch 79) first 1 rekeys 2 walks 50009 probe 427 decoy 0 victim-evicted 0 cycles 3784534
+cfg 14 benign k=k64    decoy=None OK   alarms 0 (victim ch 0, other ch 0) first 0 rekeys 1 walks 4185 probe 0 decoy 0 victim-evicted 0 cycles 956346
+cfg 15 attack k=k64    decoy=None OK   alarms 79 (victim ch 0, other ch 79) first 1 rekeys 1 walks 50009 probe 427 decoy 0 victim-evicted 0 cycles 3784206
+cfg 17 attack k=static decoy=0.5  OK   alarms 79 (victim ch 0, other ch 79) first 1 rekeys 0 walks 50009 probe 6277 decoy 5850 victim-evicted 0 cycles 3783453
+cfg 19 attack k=k1     decoy=0.5  OK   alarms 79 (victim ch 0, other ch 79) first 1 rekeys 77 walks 50009 probe 6277 decoy 5850 victim-evicted 0 cycles 3823759
+cfg 29 attack k=k32    decoy=0.5  OK   alarms 79 (victim ch 0, other ch 79) first 1 rekeys 2 walks 50009 probe 6277 decoy 5850 victim-evicted 0 cycles 3784797
+cfg 31 attack k=k64    decoy=0.5  OK   alarms 79 (victim ch 0, other ch 79) first 1 rekeys 1 walks 50009 probe 6277 decoy 5850 victim-evicted 0 cycles 3783988
+cfg 32 benign k=static decoy=1.0  OK   alarms 0 (victim ch 0, other ch 0) first 0 rekeys 0 walks 2104 probe 0 decoy 0 victim-evicted 0 cycles 829685
+cfg 33 attack k=static decoy=1.0  OK   alarms 79 (victim ch 0, other ch 79) first 1 rekeys 0 walks 50009 probe 11191 decoy 10764 victim-evicted 0 cycles 3783772
+cfg 35 attack k=k1     decoy=1.0  OK   alarms 79 (victim ch 0, other ch 79) first 1 rekeys 77 walks 50009 probe 11191 decoy 10764 victim-evicted 0 cycles 3823318
+cfg 45 attack k=k32    decoy=1.0  OK   alarms 79 (victim ch 0, other ch 79) first 1 rekeys 2 walks 50009 probe 11191 decoy 10764 victim-evicted 0 cycles 3784671
+cfg 46 benign k=k64    decoy=1.0  OK   alarms 0 (victim ch 0, other ch 0) first 0 rekeys 1 walks 4185 probe 0 decoy 0 victim-evicted 0 cycles 956048
+cfg 47 attack k=k64    decoy=1.0  OK   alarms 79 (victim ch 0, other ch 79) first 1 rekeys 1 walks 50009 probe 11191 decoy 10764 victim-evicted 0 cycles 3784276
+cfg 49 attack k=static decoy=2.0  OK   alarms 79 (victim ch 0, other ch 79) first 1 rekeys 0 walks 50009 probe 21931 decoy 21528 victim-evicted 24 cycles 3784197
+cfg 51 attack k=k1     decoy=2.0  OK   alarms 79 (victim ch 0, other ch 79) first 1 rekeys 77 walks 50009 probe 21913 decoy 21528 victim-evicted 42 cycles 3823289
+cfg 61 attack k=k32    decoy=2.0  OK   alarms 79 (victim ch 0, other ch 79) first 1 rekeys 2 walks 50009 probe 21899 decoy 21528 victim-evicted 56 cycles 3784790
+cfg 63 attack k=k64    decoy=2.0  OK   alarms 79 (victim ch 0, other ch 79) first 1 rekeys 1 walks 50009 probe 21917 decoy 21528 victim-evicted 38 cycles 3784533
+ALL MATCH
